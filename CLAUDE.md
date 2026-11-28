@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Hyrule Kitchen: a local-only Breath of the Wild cooking optimizer (React 18 + TypeScript + Vite, no backend).
+It is a TypeScript rebuild of the OCaml optimizer behind botwcooking.com ([SGrondin/botwr](https://github.com/SGrondin/botwr)). That repo has no license, so its logic and game data were re-implemented rather than copied, and its ingredient images are not used: ingredients are shown as emoji. The scope is BotW only. The original's Tears of the Kingdom ingredients, Sunny/gloomy-heart logic and game toggle were intentionally left out.
+
+## Commands
+
+```powershell
+npm run dev                                  # Vite dev server on http://127.0.0.1:5173 (also the "dev" entry in .claude/launch.json)
+npm test                                     # vitest run (engine tests)
+npx vitest run -t "honors the Meals"         # run a single test by name
+npx tsc -b                                   # type-check (strict, noUnusedLocals/Parameters)
+npm run build                                # tsc -b && vite build -> dist/
+npm run preview                              # serve dist/ on 127.0.0.1:4173
+```
+
+There is no linter or formatter configured.
+
+## Architecture
+
+**Engine (`src/engine/`, pure TS, no React)**: this is where the game logic lives. Anything that changes cooking results must keep `cook.test.ts` passing; its expected values are ported from the original's test-suite, and several of them were verified in game.
+
+- `data.ts`: the ingredient table. Hearts are in **quarter hearts**, durations in **seconds**. `points` means something different per kind: bonus hearts for Hearty, fifths of a wheel for Energizing, quarters for Enduring, potency points for timed effects. `hearts`/`heartsNext` and `duration`/`durationNext` model "diminishing" ingredients, whose first copy differs from later copies (for example, eggs and spices add more duration on the first copy, and dragon parts add hearts only on the first copy). An ingredient's position in `defs` becomes its `rank` (weakest to strongest within a family), and the optimizer relies on that order. `GAME_ORDER` is the in-game "Sort" order used by the inventory's default view; a test asserts it lists every ingredient exactly once. Ingredient ids are slugs of the names, and they are the keys of the persisted inventory, so renaming an ingredient breaks saved data.
+- `cook.ts`: `cook(recipe)` implements the game's formulas: how categories combine (food/spice/critter/monster/fairy/dragon, which decides Meal, Elixir, Tonic or Dubious), effect cancellation, potency thresholds (`LEVELS`), and critical-cook bonuses from dragon parts and star fragments.
+- `optimize.ts` has three stages:
+  1. `candidates()` prunes the inventory into a meal pool and an elixir pool. It caps copies per ingredient and keeps only the best fillers, dragon parts and monster parts, which keeps the search small. This is a close port of the original's `filter`, quirks included.
+  2. `forEachCombination()` enumerates every multiset of 1–5 ingredients from each pool.
+  3. `scoreMeal()` scores each dish. It keeps the top 3 distinct score tiers, breaks ties by `rarity` (the sum of used/owned, so recipes that use less of your stash win), and returns 3 results.
+  The Meals/Elixirs/Both `mode` is enforced twice: in candidate selection, and again on the cooked dish through `matchesMode()`. Keep both. A broken Meals/Elixirs toggle was the main bug in the original site.
+- `worker.ts`: runs `optimize()` in a Web Worker.
+
+**UI (`src/`)**
+
+- `App.tsx` owns all state: `settings`, `inventory` and `theme`, each persisted with `usePersistentState` (localStorage keys prefixed `hyrule-kitchen:`, with validators that fall back to defaults when saved data is bad). The inventory view choice is persisted inside `Inventory.tsx`.
+- `hooks/useOptimizer.ts` re-runs the worker, debounced, whenever the owned inventory or settings change. There is no Cook button. A newer request always wins: an in-flight job is terminated and its stale result is ignored, matched by job id.
+- `components/`: `Controls.tsx` holds shared Segmented, Switch and Stepper controls; Segmented is a proper radiogroup with arrow-key support. `Results.tsx` renders recipe cards, `Inventory.tsx` the ingredient tiles, and `Icons.tsx` the effect icons (lucide) plus custom quarter-heart and fifth-wheel SVGs.
+- `styles.css` is a single stylesheet using CSS variables on `:root`. Dark mode is defined twice: under `prefers-color-scheme` (skipped when the theme is forced to light) and under `:root[data-theme='dark']`. Each effect has a `--k-<kind>` color token.
