@@ -198,7 +198,7 @@ export default function App() {
             🍲
           </span>
           <div>
-            <h1>Hyrule Kitchen</h1>
+            <h1>Simmer of the Wild</h1>
             <p>Breath of the Wild cooking optimizer · runs entirely on your device</p>
           </div>
         </div>
@@ -326,6 +326,16 @@ export default function App() {
 
         <Inventory inventory={inventory} kind={settings.kind} held={held} needs={holdOn ? needs : []} onSet={setCount} onClear={() => setInventory({})} />
       </main>
+
+      <footer className="site-footer">
+        <p>
+          Unofficial fan project, not affiliated with or endorsed by Nintendo. <i>The Legend of Zelda: Breath of the Wild</i> is a trademark of Nintendo.
+        </p>
+        <p>
+          Cooking rules re-implemented from <a href="https://github.com/SGrondin/botwr">SGrondin/botwr</a> (botwcooking.com).{' '}
+          <a href="https://github.com/ingenite/simmer-of-the-wild">Source and credits</a> · MIT license
+        </p>
+      </footer>
 
       {undo && (
         <div className="toast" role="status">

@@ -1,8 +1,21 @@
 {
-  "name": "botw-cooking-modern",
+  "name": "simmer-of-the-wild",
   "private": true,
   "version": "1.0.0",
+  "description": "Breath of the Wild cooking optimizer that runs entirely in your browser",
+  "license": "MIT",
+  "homepage": "https://ingenite.github.io/simmer-of-the-wild/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ingenite/simmer-of-the-wild.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ingenite/simmer-of-the-wild/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

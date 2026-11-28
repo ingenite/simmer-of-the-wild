@@ -1,0 +1,25 @@
+name: Bug report
+description: Something works wrong, or a recipe doesn't match the game
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: recipe
+    attributes:
+      label: Ingredients and result (for wrong recipes)
+      description: The exact ingredients, what the app predicted, and what the game actually cooked. A screenshot from the game helps a lot.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: e.g. Firefox 140 on Windows, Safari on iPhone
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?

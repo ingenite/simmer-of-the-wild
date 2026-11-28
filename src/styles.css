@@ -967,6 +967,32 @@ button:disabled {
   background: color-mix(in srgb, var(--bg) 12%, transparent);
 }
 
+/* ───────── Footer ───────── */
+
+.site-footer {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0 0 4px;
+}
+
+.site-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.site-footer a:hover {
+  color: var(--text);
+}
+
 /* ───────── Responsive ───────── */
 
 @media (max-width: 960px) {

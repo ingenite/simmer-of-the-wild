@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Hyrule Kitchen: a local-only Breath of the Wild cooking optimizer (React 18 + TypeScript + Vite, no backend).
+Simmer of the Wild (formerly Hyrule Kitchen): a local-only Breath of the Wild cooking optimizer (React 18 + TypeScript + Vite, no backend). Public at https://github.com/ingenite/simmer-of-the-wild, deployed to GitHub Pages at https://ingenite.github.io/simmer-of-the-wild/ by `.github/workflows/ci.yml` (tests + build on PRs, deploy on `main`). `vite.config.ts` sets `base: '/simmer-of-the-wild/'` for build and preview only.
 It is a TypeScript rebuild of the OCaml optimizer behind botwcooking.com ([SGrondin/botwr](https://github.com/SGrondin/botwr)). That repo has no license, so its logic and game data were re-implemented rather than copied, and its ingredient images are not used: ingredients are shown as emoji. The scope is BotW only. The original's Tears of the Kingdom ingredients, Sunny/gloomy-heart logic and game toggle were intentionally left out.
 
 ## Commands
@@ -15,7 +15,7 @@ npm test                                     # vitest run (engine tests)
 npx vitest run -t "honors the Meals"         # run a single test by name
 npx tsc -b                                   # type-check (strict, noUnusedLocals/Parameters)
 npm run build                                # tsc -b && vite build -> dist/
-npm run preview                              # serve dist/ on 127.0.0.1:4173
+npm run preview                              # serve dist/ on 127.0.0.1:4173/simmer-of-the-wild/
 ```
 
 There is no linter or formatter configured.
@@ -39,7 +39,7 @@ There is no linter or formatter configured.
 
 **UI (`src/`)**
 
-- `App.tsx` owns all state: `settings`, `inventory`, `theme`, the results view, the plan's `loadout` (targets with dishes on hand), owned `armor` (`{level, goal}` per piece; the plan's armor chips and the armor hold share it, and an older list-of-ids value is migrated) and the hold on/off switch, each persisted with `usePersistentState` (localStorage keys prefixed `hyrule-kitchen:`, with validators that fall back to defaults when saved data is bad). The inventory view choice is persisted inside `Inventory.tsx`.
+- `App.tsx` owns all state: `settings`, `inventory`, `theme`, the results view, the plan's `loadout` (targets with dishes on hand), owned `armor` (`{level, goal}` per piece; the plan's armor chips and the armor hold share it, and an older list-of-ids value is migrated) and the hold on/off switch, each persisted with `usePersistentState` (localStorage keys prefixed `hyrule-kitchen:`, kept from the old name so saved data survives, with validators that fall back to defaults when saved data is bad). The inventory view choice is persisted inside `Inventory.tsx`.
 - `hooks/useOptimizer.ts` (one instance, and worker, per task; App only enables the one whose results view is showing) re-runs the worker, debounced, whenever the owned inventory or settings change. There is no Cook button. A newer request always wins: an in-flight job is terminated and its stale result is ignored, matched by job id.
 - `components/`: `Controls.tsx` holds shared Segmented, Switch and Stepper controls; Segmented is a proper radiogroup with arrow-key support. `Results.tsx` renders recipe cards, `Suggestions.tsx` the per-effect overview (click a row to open that effect), `Plan.tsx` the cooking plan (preset picker, editable targets, armor, ordered steps; "Cooked" there also adds one to the target's on-hand count, and Undo reverts both), `Armor.tsx` the armor-upgrades panel (pick pieces, level and goal stars, materials still needed, an "upgraded" button that takes a tier's ingredients out with Undo), `Inventory.tsx` the ingredient tiles (which also show what's held for armor), and `Icons.tsx` the effect icons (lucide) plus custom quarter-heart and fifth-wheel SVGs.
 - `styles.css` is a single stylesheet using CSS variables on `:root`. Dark mode is defined twice: under `prefers-color-scheme` (skipped when the theme is forced to light) and under `:root[data-theme='dark']`. Each effect has a `--k-<kind>` color token.

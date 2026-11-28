@@ -1,6 +1,6 @@
 # research/
 
-This folder holds web and datamine research for the planned Hyrule Kitchen features. `src/` only reads it from tests that keep transcribed copies in sync (`src/engine/loadouts.ts`, `src/engine/armor.ts`).
+This folder holds web and datamine research for the planned Simmer of the Wild features. `src/` only reads it from tests that keep transcribed copies in sync (`src/engine/loadouts.ts`, `src/engine/armor.ts`).
 
 - All data was accessed on **2026-11-28**.
 - Ingredient references use the ids from `src/engine/data.ts`. Materials that are not in `data.ts` use a proposed slug built with the same rule, and each file lists them under `notInDataTs` or `materialsNotInDataTs`.

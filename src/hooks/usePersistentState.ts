@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+// Kept from the app's former name (Hyrule Kitchen): changing it would orphan saved inventories.
 const PREFIX = 'hyrule-kitchen:';
 
 /** Turns data saved in an older shape into the current one, or returns undefined. */
