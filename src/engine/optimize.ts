@@ -8,7 +8,7 @@ const MAX_DURATION = 1800;
 
 /* ───────────────────────── Scoring ───────────────────────── */
 
-function scoreMeal(meal: Meal, s: Settings): number {
+export function scoreMeal(meal: Meal, s: Settings): number {
   const { maxHearts, maxStamina, kind, algo } = s;
   const randomBonus = meal.randomBonuses.length > 0;
   const nEff = meal.numEffectIngredients;

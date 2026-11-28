@@ -3,9 +3,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Segmented, Stepper, Switch } from './components/Controls';
 import { HeartRow, KIND_META, KindIcon, WheelRow } from './components/Icons';
 import { Inventory } from './components/Inventory';
+import { loadoutFromPreset, Plan, type Loadout } from './components/Plan';
 import { Results } from './components/Results';
 import { Suggestions } from './components/Suggestions';
 import { BY_ID } from './engine/data';
+import { ARMOR_IDS, PRESETS } from './engine/loadouts';
+import type { PlanInput } from './engine/plan';
 import type { Algo, Inventory as Inv, Kind, Mode, Recipe, Settings } from './engine/types';
 import { isTimed, KINDS } from './engine/types';
 import { usePersistentState } from './hooks/usePersistentState';
@@ -33,17 +36,41 @@ const isInventory = (v: unknown): v is Inv =>
   !!v && typeof v === 'object' && Object.values(v).every((n) => Number.isInteger(n) && n >= 0);
 
 type Theme = 'system' | 'light' | 'dark';
-/** `effect`: top recipes for the selected effect. `all`: the best recipe for every effect. */
-type ResultsView = 'effect' | 'all';
+/** `effect`: top recipes for the selected effect. `all`: the best recipe for every effect. `plan`: the cooking plan. */
+type ResultsView = 'effect' | 'all' | 'plan';
 
-const isResultsView = (v: unknown): v is ResultsView => v === 'effect' || v === 'all';
+const isResultsView = (v: unknown): v is ResultsView => v === 'effect' || v === 'all' || v === 'plan';
+
+const isCount = (n: unknown, max = 99) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
+const isLoadout = (v: unknown): v is Loadout => {
+  if (!v || typeof v !== 'object') return false;
+  const { preset, targets } = v as Loadout;
+  return (
+    (preset === null || PRESETS.some((p) => p.id === preset)) &&
+    Array.isArray(targets) &&
+    targets.every(
+      (t) =>
+        !!t &&
+        KINDS.includes(t.kind) &&
+        isCount(t.count) &&
+        isCount(t.have) &&
+        (t.minLevel === undefined || (isCount(t.minLevel, 3) && t.minLevel > 0)) &&
+        (t.minBonusHearts === undefined || isCount(t.minBonusHearts, 30)),
+    )
+  );
+};
+const isArmor = (v: unknown): v is string[] => Array.isArray(v) && v.every((id) => ARMOR_IDS.has(id));
+
+type Undo = { before: Inv; loadoutBefore?: Loadout; label: string };
 
 export default function App() {
   const [settings, setSettings] = usePersistentState<Settings>('settings', DEFAULT_SETTINGS, isSettings);
   const [inventory, setInventory] = usePersistentState<Inv>('inventory', {}, isInventory);
   const [theme, setTheme] = usePersistentState<Theme>('theme', 'system');
   const [view, setView] = usePersistentState<ResultsView>('results-view', 'effect', isResultsView);
-  const [undo, setUndo] = useState<{ before: Inv; label: string } | null>(null);
+  const [loadout, setLoadout] = usePersistentState<Loadout>('loadout', loadoutFromPreset(PRESETS[0].id), isLoadout);
+  const [armor, setArmor] = usePersistentState<string[]>('armor', [], isArmor);
+  const [undo, setUndo] = useState<Undo | null>(null);
 
   useEffect(() => {
     if (theme === 'system') delete document.documentElement.dataset.theme;
@@ -80,14 +107,20 @@ export default function App() {
     [mode, useSpecial, algo, maxHearts, maxStamina],
   );
   const overview = useOptimizer('suggest', owned, overviewSettings, hasInventory && view === 'all');
+  const planInput = useMemo<PlanInput>(() => ({ targets: loadout.targets, armor }), [loadout.targets, armor]);
+  const planned = useOptimizer('plan', owned, overviewSettings, hasInventory && view === 'plan', planInput);
 
   const openEffect = (k: Kind) => {
     update('kind', k);
     setView('effect');
   };
 
-  const cooked = (recipe: Recipe) => {
+  const cooked = (recipe: Recipe, planTarget?: number) => {
     const before = inventory;
+    const loadoutBefore = planTarget === undefined ? undefined : loadout;
+    if (planTarget !== undefined) {
+      setLoadout((l) => ({ ...l, targets: l.targets.map((t, i) => (i === planTarget ? { ...t, have: t.have + 1 } : t)) }));
+    }
     setInventory((inv) => {
       const next = { ...inv };
       for (const [id, n] of Object.entries(recipe)) {
@@ -100,7 +133,7 @@ export default function App() {
     const label = Object.entries(recipe)
       .map(([id, n]) => (n > 1 ? `${BY_ID[id].name} ×${n}` : BY_ID[id].name))
       .join(', ');
-    setUndo({ before, label });
+    setUndo({ before, loadoutBefore, label });
   };
 
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
@@ -162,7 +195,7 @@ export default function App() {
               />
             </div>
 
-            {(isTimed(settings.kind) || view === 'all') && (
+            {(isTimed(settings.kind) || view !== 'effect') && (
               <div className="field">
                 <span className="field-label">Optimize for</span>
                 <Segmented<Algo>
@@ -206,7 +239,7 @@ export default function App() {
           <section className="panel results-panel" aria-labelledby="results-title">
             <div className="results-head">
               <h2 className="panel-title" id="results-title">
-                {view === 'all' ? 'Best per effect' : 'Best recipes'}
+                {view === 'all' ? 'Best per effect' : view === 'plan' ? 'Cooking plan' : 'Best recipes'}
               </h2>
               <Segmented<ResultsView>
                 label="Show"
@@ -215,10 +248,22 @@ export default function App() {
                 options={[
                   { value: 'effect', label: KIND_META[settings.kind].label, title: 'Top 3 recipes for the selected effect' },
                   { value: 'all', label: 'All effects', title: 'The best recipe for every effect' },
+                  { value: 'plan', label: 'Plan', title: 'What to cook to fill a loadout' },
                 ]}
               />
             </div>
-            {view === 'all' ? (
+            {view === 'plan' ? (
+              <Plan
+                state={planned}
+                loadout={loadout}
+                onLoadout={setLoadout}
+                armor={armor}
+                onArmor={setArmor}
+                settings={settings}
+                hasInventory={hasInventory}
+                onCook={cooked}
+              />
+            ) : view === 'all' ? (
               <Suggestions state={overview} settings={settings} hasInventory={hasInventory} onOpen={openEffect} onCook={cooked} />
             ) : (
               <Results state={state} settings={settings} hasInventory={hasInventory} onCook={cooked} />
@@ -239,6 +284,7 @@ export default function App() {
             className="btn btn-ghost"
             onClick={() => {
               setInventory(undo.before);
+              if (undo.loadoutBefore) setLoadout(undo.loadoutBefore);
               setUndo(null);
             }}
           >

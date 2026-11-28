@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Outcome, SuggestOutcome } from '../engine/optimize';
+import type { PlanInput, PlanOutcome } from '../engine/plan';
 import type { Inventory, Settings } from '../engine/types';
 import type { Task } from '../engine/worker';
 
@@ -8,6 +9,7 @@ const spawn = () => new Worker(new URL('../engine/worker.ts', import.meta.url), 
 interface Outcomes {
   optimize: Outcome;
   suggest: SuggestOutcome;
+  plan: PlanOutcome;
 }
 
 export type OptimizerState<O = Outcome> =
@@ -20,7 +22,7 @@ export type OptimizerState<O = Outcome> =
  * Re-runs the optimizer in a Web Worker whenever inventory or settings change.
  * A newer request always wins: a stale in-flight job is cancelled, never shown.
  */
-export function useOptimizer<T extends Task>(task: T, inv: Inventory, settings: Settings, enabled: boolean): OptimizerState<Outcomes[T]> {
+export function useOptimizer<T extends Task>(task: T, inv: Inventory, settings: Settings, enabled: boolean, input?: PlanInput): OptimizerState<Outcomes[T]> {
   const [state, setState] = useState<OptimizerState<Outcomes[T]>>({ status: 'idle' });
   const worker = useRef<Worker | null>(null);
   const jobId = useRef(0);
@@ -52,10 +54,10 @@ export function useOptimizer<T extends Task>(task: T, inv: Inventory, settings: 
         busy.current = false;
         setState({ status: 'error', message: e.message || 'Worker failed' });
       };
-      w.postMessage({ id, task, inv, settings });
+      w.postMessage({ id, task, inv, settings, input });
     }, 120);
     return () => clearTimeout(timer);
-  }, [task, inv, settings, enabled]);
+  }, [task, inv, settings, enabled, input]);
 
   return state;
 }

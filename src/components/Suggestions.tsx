@@ -8,7 +8,7 @@ import { KIND_META, KindIcon } from './Icons';
 import { fmtDuration, fmtHearts, fmtWheels } from './Results';
 
 /** One-line strength of a dish, in the terms that matter for its effect. */
-function summary(kind: Kind, meal: Meal, s: Settings): string {
+export function summary(kind: Kind, meal: Meal, s: Settings): string {
   const h = meal.hearts;
   const st = meal.stamina;
   if (meal.effect) return `Lv ${meal.effect.potency} · ${fmtDuration(meal.effect.duration)}`;
