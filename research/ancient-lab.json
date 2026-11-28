@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "description": "Robbie's Ancient Tech Lab (Akkala): what the Ancient Oven (Cherry) crafts, with materials and rupees.",
+    "accessed": "2026-11-28",
+    "shape": "recipes[] = { item, name, quantity, kind, materials: [{ id, qty }], rupees } -- same shape as armor-upgrades.json tiers.",
+    "sources": [
+      {
+        "name": "leoetlino/botw: Actor/Recipe/*.recipe.yml, Actor/GeneralParamList (CreatingPrice = rupees), Actor/ShopData/TwnObj_AncientOven_A_01.shop.yml (item list)",
+        "url": "https://github.com/leoetlino/botw/tree/master/Actor",
+        "license": "no license declared; game data, facts only",
+        "use": "primary"
+      },
+      {
+        "name": "Zelda Wiki, Cherry (Ancient Oven) Wares and Pricing",
+        "url": "https://zeldawiki.wiki/wiki/Cherry",
+        "license": "CC BY-SA",
+        "use": "cross-check: all 11 recipes and rupee prices identical"
+      },
+      {
+        "name": "Zelda Wiki, Robbie",
+        "url": "https://zeldawiki.wiki/wiki/Robbie",
+        "license": "CC BY-SA",
+        "use": "unlock condition"
+      }
+    ],
+    "confidence": "High: datamine and Zelda Wiki agree on all 11 entries.",
+    "unlock": "Cherry works only after the Blue Flame is carried from the Ancient Furnace on Tumlea Heights to the furnace outside the Akkala lab (side quest with Robbie). Whether individual items unlock later (e.g. after the Hateno lab quest) is unverified.",
+    "upgrades": "The Ancient Helm/Cuirass/Greaves are then enhanced by Great Fairies: see armor-upgrades.json (pieces ancient-helm, ancient-cuirass, ancient-greaves)."
+  },
+  "recipes": [
+    {
+      "item": "ancient-arrow",
+      "name": "Ancient Arrow",
+      "quantity": 1,
+      "kind": "arrow",
+      "actor": "Obj_AncientArrow_A_01",
+      "materials": [
+        {
+          "id": "ancient-screw",
+          "qty": 2
+        },
+        {
+          "id": "ancient-shaft",
+          "qty": 1
+        },
+        {
+          "id": "arrow",
+          "qty": 1
+        }
+      ],
+      "rupees": 90
+    },
+    {
+      "item": "ancient-arrow",
+      "name": "Ancient Arrow x3",
+      "quantity": 3,
+      "kind": "arrow",
+      "actor": "Obj_AncientArrow_C_01",
+      "materials": [
+        {
+          "id": "ancient-screw",
+          "qty": 6
+        },
+        {
+          "id": "ancient-shaft",
+          "qty": 3
+        },
+        {
+          "id": "arrow",
+          "qty": 3
+        }
+      ],
+      "rupees": 250
+    },
+    {
+      "item": "ancient-arrow",
+      "name": "Ancient Arrow x5",
+      "quantity": 5,
+      "kind": "arrow",
+      "actor": "Obj_AncientArrow_B_01",
+      "materials": [
+        {
+          "id": "ancient-spring",
+          "qty": 5
+        },
+        {
+          "id": "ancient-shaft",
+          "qty": 5
+        },
+        {
+          "id": "arrow",
+          "qty": 5
+        }
+      ],
+      "rupees": 400
+    },
+    {
+      "item": "ancient-short-sword",
+      "name": "Ancient Short Sword",
+      "quantity": 1,
+      "kind": "weapon",
+      "actor": "Weapon_Sword_023",
+      "materials": [
+        {
+          "id": "ancient-spring",
+          "qty": 15
+        },
+        {
+          "id": "ancient-shaft",
+          "qty": 5
+        },
+        {
+          "id": "ancient-core",
+          "qty": 2
+        }
+      ],
+      "rupees": 1000
+    },
+    {
+      "item": "ancient-shield",
+      "name": "Ancient Shield",
+      "quantity": 1,
+      "kind": "shield",
+      "actor": "Weapon_Shield_038",
+      "materials": [
+        {
+          "id": "ancient-gear",
+          "qty": 10
+        },
+        {
+          "id": "ancient-spring",
+          "qty": 15
+        },
+        {
+          "id": "giant-ancient-core",
+          "qty": 1
+        }
+      ],
+      "rupees": 1000
+    },
+    {
+      "item": "ancient-bladesaw",
+      "name": "Ancient Bladesaw",
+      "quantity": 1,
+      "kind": "weapon",
+      "actor": "Weapon_Lsword_023",
+      "materials": [
+        {
+          "id": "ancient-screw",
+          "qty": 15
+        },
+        {
+          "id": "ancient-shaft",
+          "qty": 5
+        },
+        {
+          "id": "ancient-core",
+          "qty": 2
+        }
+      ],
+      "rupees": 1000
+    },
+    {
+      "item": "ancient-spear",
+      "name": "Ancient Spear",
+      "quantity": 1,
+      "kind": "weapon",
+      "actor": "Weapon_Spear_023",
+      "materials": [
+        {
+          "id": "ancient-gear",
+          "qty": 15
+        },
+        {
+          "id": "ancient-shaft",
+          "qty": 5
+        },
+        {
+          "id": "ancient-core",
+          "qty": 2
+        }
+      ],
+      "rupees": 1000
+    },
+    {
+      "item": "ancient-bow",
+      "name": "Ancient Bow",
+      "quantity": 1,
+      "kind": "bow",
+      "actor": "Weapon_Bow_023",
+      "materials": [
+        {
+          "id": "ancient-gear",
+          "qty": 10
+        },
+        {
+          "id": "ancient-spring",
+          "qty": 15
+        },
+        {
+          "id": "giant-ancient-core",
+          "qty": 1
+        }
+      ],
+      "rupees": 1000
+    },
+    {
+      "item": "ancient-helm",
+      "name": "Ancient Helm",
+      "quantity": 1,
+      "kind": "armor-head",
+      "actor": "Armor_021_Head",
+      "materials": [
+        {
+          "id": "ancient-gear",
+          "qty": 20
+        },
+        {
+          "id": "ancient-shaft",
+          "qty": 5
+        },
+        {
+          "id": "ancient-core",
+          "qty": 3
+        }
+      ],
+      "rupees": 2000
+    },
+    {
+      "item": "ancient-cuirass",
+      "name": "Ancient Cuirass",
+      "quantity": 1,
+      "kind": "armor-body",
+      "actor": "Armor_021_Upper",
+      "materials": [
+        {
+          "id": "ancient-gear",
+          "qty": 20
+        },
+        {
+          "id": "ancient-screw",
+          "qty": 5
+        },
+        {
+          "id": "ancient-core",
+          "qty": 3
+        }
+      ],
+      "rupees": 2000
+    },
+    {
+      "item": "ancient-greaves",
+      "name": "Ancient Greaves",
+      "quantity": 1,
+      "kind": "armor-legs",
+      "actor": "Armor_021_Lower",
+      "materials": [
+        {
+          "id": "ancient-gear",
+          "qty": 20
+        },
+        {
+          "id": "ancient-spring",
+          "qty": 5
+        },
+        {
+          "id": "ancient-core",
+          "qty": 3
+        }
+      ],
+      "rupees": 2000
+    }
+  ],
+  "materialsNotInDataTs": {
+    "arrow": {
+      "name": "Arrow",
+      "actors": [
+        "NormalArrow"
+      ]
+    }
+  }
+}

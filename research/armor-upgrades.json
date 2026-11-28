@@ -1,0 +1,5419 @@
+{
+  "meta": {
+    "description": "Great Fairy armor enhancement materials for every upgradable BotW armor piece (71 pieces, tiers 1-4).",
+    "accessed": "2026-11-28",
+    "shape": "pieces[].tiers[] = { tier, materials: [{ id, qty }], rupees }; pieces[].craft? = { shop, materials, rupees } for pieces bought with materials (Radiant, Gerudo jewelry, Ancient) -- same item/materials/rupees shape as ancient-lab.json. Material ids are src/engine/data.ts ids where they exist; otherwise the proposed slug listed in materialsNotInDataTs.",
+    "sources": [
+      {
+        "name": "leoetlino/botw game-parameter dump: Actor/Recipe/Armor_*.recipe.yml (materials) and Actor/GeneralParamList (CreatingPrice)",
+        "url": "https://github.com/leoetlino/botw/tree/master/Actor/Recipe",
+        "license": "no license declared; game data, facts only",
+        "use": "primary: materials and quantities"
+      },
+      {
+        "name": "MrCheeze/botw-tools botw_names.json",
+        "url": "https://github.com/MrCheeze/botw-tools/blob/master/botw_names.json",
+        "license": "no license declared; actor-name map, facts only",
+        "use": "actor id -> English name"
+      },
+      {
+        "name": "Zelda Wiki {{Armor Levels|BotW|<piece>}} tables, rendered via the MediaWiki API for all 71 pieces",
+        "url": "https://zeldawiki.wiki/wiki/Armor_in_Breath_of_the_Wild",
+        "license": "CC BY-SA",
+        "use": "cross-check of materials; defense values per tier"
+      },
+      {
+        "name": "Zelda Wiki, Great Fairy's Fountain",
+        "url": "https://zeldawiki.wiki/wiki/Great_Fairy%27s_Fountain",
+        "license": "CC BY-SA",
+        "use": "fountain unlock costs"
+      },
+      {
+        "name": "Zelda Dungeon Wiki, Cap of the Wind",
+        "url": "https://www.zeldadungeon.net/wiki/Cap_of_the_Wind",
+        "license": "CC BY-NC-SA (Zelda Dungeon Wiki)",
+        "use": "tie-breaker for the Hero of Winds set"
+      },
+      {
+        "name": "Game8 BotW Cap of Time / Soldier armor pages (seen via web-search summaries only)",
+        "url": "https://game8.co/games/LoZ-BotW/archives/293613",
+        "license": "all rights reserved; numbers only",
+        "use": "tie-breaker for Hero of Time and Soldier tier 3"
+      }
+    ],
+    "confidence": "High. Datamine and Zelda Wiki agree on every piece except 8 (Hero of Time x3, Hero of Winds x3, Soldier Armor/Greaves tier 3); in each case a third source sides with the datamine, so the datamine values are used and the wiki value is recorded in `disagreement`. Defense values come from Zelda Wiki only.",
+    "rupeesNote": "BotW Great Fairies take no rupees per enhancement (Zelda Wiki tables list materials only; its Upgrading page notes that rupees were added in TotK). The datamine still carries CreatingPrice 3000/4000/5000/6000 on the Ancient set and Divine Helm upgrade actors; whether anything charges it is unverified, so it is kept as datamineCreatingPrice, not rupees."
+  },
+  "fairies": {
+    "unlockRupees": [
+      100,
+      500,
+      1000,
+      10000
+    ],
+    "rule": "Unlock cost depends on how many fountains are already open, not on which fountain. Tier N requires N Great Fairies awakened (Zelda Wiki fountain page; tier rule from guide summaries, unverified in wiki text)."
+  },
+  "pieces": [
+    {
+      "id": "hylian-hood",
+      "name": "Hylian Hood",
+      "set": "Hylian Set",
+      "slot": "head",
+      "actor": "Armor_001_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "bokoblin-horn",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "bokoblin-horn",
+              "qty": 8
+            },
+            {
+              "id": "bokoblin-fang",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "bokoblin-fang",
+              "qty": 10
+            },
+            {
+              "id": "bokoblin-guts",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "bokoblin-guts",
+              "qty": 15
+            },
+            {
+              "id": "amber",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "hylian-trousers",
+      "name": "Hylian Trousers",
+      "set": "Hylian Set",
+      "slot": "legs",
+      "actor": "Armor_001_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "bokoblin-horn",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "bokoblin-horn",
+              "qty": 8
+            },
+            {
+              "id": "bokoblin-fang",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "bokoblin-fang",
+              "qty": 10
+            },
+            {
+              "id": "bokoblin-guts",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "bokoblin-guts",
+              "qty": 15
+            },
+            {
+              "id": "amber",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "hylian-tunic",
+      "name": "Hylian Tunic",
+      "set": "Hylian Set",
+      "slot": "body",
+      "actor": "Armor_001_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "bokoblin-horn",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "bokoblin-horn",
+              "qty": 8
+            },
+            {
+              "id": "bokoblin-fang",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "bokoblin-fang",
+              "qty": 10
+            },
+            {
+              "id": "bokoblin-guts",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "bokoblin-guts",
+              "qty": 15
+            },
+            {
+              "id": "amber",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "cap-of-the-wild",
+      "name": "Cap of the Wild",
+      "set": "Hero of the Wild Set",
+      "slot": "head",
+      "actor": "Armor_005_Head",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "acorn",
+              "qty": 10
+            },
+            {
+              "id": "faroshs-scale",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "courser-bee-honey",
+              "qty": 5
+            },
+            {
+              "id": "faroshs-claw",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "energetic-rhino-beetle",
+              "qty": 5
+            },
+            {
+              "id": "shard-of-faroshs-fang",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "shard-of-faroshs-horn",
+              "qty": 2
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "trousers-of-the-wild",
+      "name": "Trousers of the Wild",
+      "set": "Hero of the Wild Set",
+      "slot": "legs",
+      "actor": "Armor_005_Lower",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "acorn",
+              "qty": 10
+            },
+            {
+              "id": "dinraals-scale",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "courser-bee-honey",
+              "qty": 5
+            },
+            {
+              "id": "dinraals-claw",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "energetic-rhino-beetle",
+              "qty": 5
+            },
+            {
+              "id": "shard-of-dinraals-fang",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "shard-of-dinraals-horn",
+              "qty": 2
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "tunic-of-the-wild",
+      "name": "Tunic of the Wild",
+      "set": "Hero of the Wild Set",
+      "slot": "body",
+      "actor": "Armor_005_Upper",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "acorn",
+              "qty": 10
+            },
+            {
+              "id": "naydras-scale",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "courser-bee-honey",
+              "qty": 5
+            },
+            {
+              "id": "naydras-claw",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "energetic-rhino-beetle",
+              "qty": 5
+            },
+            {
+              "id": "shard-of-naydras-fang",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "shard-of-naydras-horn",
+              "qty": 2
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "zora-helm",
+      "name": "Zora Helm",
+      "set": "Zora Set",
+      "slot": "head",
+      "actor": "Armor_006_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "lizalfos-horn",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "lizalfos-talon",
+              "qty": 5
+            },
+            {
+              "id": "hyrule-bass",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "lizalfos-tail",
+              "qty": 5
+            },
+            {
+              "id": "hearty-bass",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "opal",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "zora-greaves",
+      "name": "Zora Greaves",
+      "set": "Zora Set",
+      "slot": "legs",
+      "actor": "Armor_006_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "lizalfos-horn",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "lizalfos-talon",
+              "qty": 5
+            },
+            {
+              "id": "hyrule-bass",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "lizalfos-tail",
+              "qty": 5
+            },
+            {
+              "id": "hearty-bass",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "opal",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "zora-armor",
+      "name": "Zora Armor",
+      "set": "Zora Set",
+      "slot": "body",
+      "actor": "Armor_006_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "lizalfos-horn",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "lizalfos-talon",
+              "qty": 5
+            },
+            {
+              "id": "hyrule-bass",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "lizalfos-tail",
+              "qty": 5
+            },
+            {
+              "id": "hearty-bass",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "opal",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "desert-voe-headband",
+      "name": "Desert Voe Headband",
+      "set": "Desert Voe Set",
+      "slot": "head",
+      "actor": "Armor_008_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "white-chuchu-jelly",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "white-chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "ice-keese-wing",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ice-keese-wing",
+              "qty": 8
+            },
+            {
+              "id": "icy-lizalfos-tail",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "icy-lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "sapphire",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "desert-voe-trousers",
+      "name": "Desert Voe Trousers",
+      "set": "Desert Voe Set",
+      "slot": "legs",
+      "actor": "Armor_008_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "white-chuchu-jelly",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "white-chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "ice-keese-wing",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ice-keese-wing",
+              "qty": 8
+            },
+            {
+              "id": "icy-lizalfos-tail",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "icy-lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "sapphire",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "desert-voe-spaulder",
+      "name": "Desert Voe Spaulder",
+      "set": "Desert Voe Set",
+      "slot": "body",
+      "actor": "Armor_008_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "white-chuchu-jelly",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "white-chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "ice-keese-wing",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ice-keese-wing",
+              "qty": 8
+            },
+            {
+              "id": "icy-lizalfos-tail",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "icy-lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "sapphire",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "snowquill-headdress",
+      "name": "Snowquill Headdress",
+      "set": "Snowquill Set",
+      "slot": "head",
+      "actor": "Armor_009_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "red-chuchu-jelly",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "red-chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "warm-safflina",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "fire-keese-wing",
+              "qty": 8
+            },
+            {
+              "id": "sunshroom",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "red-lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "ruby",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "snowquill-trousers",
+      "name": "Snowquill Trousers",
+      "set": "Snowquill Set",
+      "slot": "legs",
+      "actor": "Armor_009_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "red-chuchu-jelly",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "red-chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "warm-safflina",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "fire-keese-wing",
+              "qty": 8
+            },
+            {
+              "id": "sunshroom",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "red-lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "ruby",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "snowquill-tunic",
+      "name": "Snowquill Tunic",
+      "set": "Snowquill Set",
+      "slot": "body",
+      "actor": "Armor_009_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "red-chuchu-jelly",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "red-chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "warm-safflina",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "fire-keese-wing",
+              "qty": 8
+            },
+            {
+              "id": "sunshroom",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "red-lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "ruby",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "flamebreaker-helm",
+      "name": "Flamebreaker Helm",
+      "set": "Flamebreaker Set (Fireproof Armor)",
+      "slot": "head",
+      "actor": "Armor_011_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "fireproof-lizard",
+              "qty": 1
+            },
+            {
+              "id": "moblin-horn",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "fireproof-lizard",
+              "qty": 3
+            },
+            {
+              "id": "moblin-fang",
+              "qty": 4
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "smotherwing-butterfly",
+              "qty": 3
+            },
+            {
+              "id": "moblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "smotherwing-butterfly",
+              "qty": 5
+            },
+            {
+              "id": "hinox-guts",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "flamebreaker-boots",
+      "name": "Flamebreaker Boots",
+      "set": "Flamebreaker Set (Fireproof Armor)",
+      "slot": "legs",
+      "actor": "Armor_011_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "fireproof-lizard",
+              "qty": 1
+            },
+            {
+              "id": "moblin-horn",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "fireproof-lizard",
+              "qty": 3
+            },
+            {
+              "id": "moblin-fang",
+              "qty": 4
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "smotherwing-butterfly",
+              "qty": 3
+            },
+            {
+              "id": "moblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "smotherwing-butterfly",
+              "qty": 5
+            },
+            {
+              "id": "hinox-guts",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "flamebreaker-armor",
+      "name": "Flamebreaker Armor",
+      "set": "Flamebreaker Set (Fireproof Armor)",
+      "slot": "body",
+      "actor": "Armor_011_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "fireproof-lizard",
+              "qty": 1
+            },
+            {
+              "id": "moblin-horn",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "fireproof-lizard",
+              "qty": 3
+            },
+            {
+              "id": "moblin-fang",
+              "qty": 4
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "smotherwing-butterfly",
+              "qty": 3
+            },
+            {
+              "id": "moblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "smotherwing-butterfly",
+              "qty": 5
+            },
+            {
+              "id": "hinox-guts",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "stealth-mask",
+      "name": "Stealth Mask",
+      "set": "Stealth Set",
+      "slot": "head",
+      "actor": "Armor_012_Head",
+      "defense": {
+        "base": 2,
+        "tiers": [
+          4,
+          6,
+          9,
+          16
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "blue-nightshade",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "blue-nightshade",
+              "qty": 5
+            },
+            {
+              "id": "sunset-firefly",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "silent-shroom",
+              "qty": 8
+            },
+            {
+              "id": "sneaky-river-snail",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "stealthfin-trout",
+              "qty": 10
+            },
+            {
+              "id": "silent-princess",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "stealth-tights",
+      "name": "Stealth Tights",
+      "set": "Stealth Set",
+      "slot": "legs",
+      "actor": "Armor_012_Lower",
+      "defense": {
+        "base": 2,
+        "tiers": [
+          4,
+          6,
+          9,
+          16
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "blue-nightshade",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "blue-nightshade",
+              "qty": 5
+            },
+            {
+              "id": "sunset-firefly",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "silent-shroom",
+              "qty": 8
+            },
+            {
+              "id": "sneaky-river-snail",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "stealthfin-trout",
+              "qty": 10
+            },
+            {
+              "id": "silent-princess",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "stealth-chest-guard",
+      "name": "Stealth Chest Guard",
+      "set": "Stealth Set",
+      "slot": "body",
+      "actor": "Armor_012_Upper",
+      "defense": {
+        "base": 2,
+        "tiers": [
+          4,
+          6,
+          9,
+          16
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "blue-nightshade",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "blue-nightshade",
+              "qty": 5
+            },
+            {
+              "id": "sunset-firefly",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "silent-shroom",
+              "qty": 8
+            },
+            {
+              "id": "sneaky-river-snail",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "stealthfin-trout",
+              "qty": 10
+            },
+            {
+              "id": "silent-princess",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "climbers-bandanna",
+      "name": "Climber's Bandanna",
+      "set": "Climbing Set",
+      "slot": "head",
+      "actor": "Armor_014_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "keese-wing",
+              "qty": 3
+            },
+            {
+              "id": "rushroom",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "electric-keese-wing",
+              "qty": 5
+            },
+            {
+              "id": "hightail-lizard",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ice-keese-wing",
+              "qty": 5
+            },
+            {
+              "id": "hot-footed-frog",
+              "qty": 10
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "fire-keese-wing",
+              "qty": 5
+            },
+            {
+              "id": "swift-violet",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "climbing-boots",
+      "name": "Climbing Boots",
+      "set": "Climbing Set",
+      "slot": "legs",
+      "actor": "Armor_014_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "keese-wing",
+              "qty": 3
+            },
+            {
+              "id": "rushroom",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "electric-keese-wing",
+              "qty": 5
+            },
+            {
+              "id": "hightail-lizard",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ice-keese-wing",
+              "qty": 5
+            },
+            {
+              "id": "hot-footed-frog",
+              "qty": 10
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "fire-keese-wing",
+              "qty": 5
+            },
+            {
+              "id": "swift-violet",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "climbing-gear",
+      "name": "Climbing Gear",
+      "set": "Climbing Set",
+      "slot": "body",
+      "actor": "Armor_014_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "keese-wing",
+              "qty": 3
+            },
+            {
+              "id": "rushroom",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "electric-keese-wing",
+              "qty": 5
+            },
+            {
+              "id": "hightail-lizard",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ice-keese-wing",
+              "qty": 5
+            },
+            {
+              "id": "hot-footed-frog",
+              "qty": 10
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "fire-keese-wing",
+              "qty": 5
+            },
+            {
+              "id": "swift-violet",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "radiant-mask",
+      "name": "Radiant Mask",
+      "set": "Radiant Set",
+      "slot": "head",
+      "actor": "Armor_017_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 5
+            },
+            {
+              "id": "bokoblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 8
+            },
+            {
+              "id": "moblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 10
+            },
+            {
+              "id": "molduga-guts",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 20
+            },
+            {
+              "id": "lynel-guts",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "craft": {
+        "shop": "Gerudo Secret Club (Gerudo Town)",
+        "materials": [
+          {
+            "id": "luminous-stone",
+            "qty": 3
+          }
+        ],
+        "rupees": 800,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "radiant-tights",
+      "name": "Radiant Tights",
+      "set": "Radiant Set",
+      "slot": "legs",
+      "actor": "Armor_017_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 5
+            },
+            {
+              "id": "bokoblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 8
+            },
+            {
+              "id": "moblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 10
+            },
+            {
+              "id": "molduga-guts",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 20
+            },
+            {
+              "id": "lynel-guts",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "craft": {
+        "shop": "Gerudo Secret Club (Gerudo Town)",
+        "materials": [
+          {
+            "id": "luminous-stone",
+            "qty": 3
+          }
+        ],
+        "rupees": 800,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "radiant-shirt",
+      "name": "Radiant Shirt",
+      "set": "Radiant Set",
+      "slot": "body",
+      "actor": "Armor_017_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 5
+            },
+            {
+              "id": "bokoblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 8
+            },
+            {
+              "id": "moblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 10
+            },
+            {
+              "id": "molduga-guts",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "luminous-stone",
+              "qty": 20
+            },
+            {
+              "id": "lynel-guts",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "craft": {
+        "shop": "Gerudo Secret Club (Gerudo Town)",
+        "materials": [
+          {
+            "id": "luminous-stone",
+            "qty": 3
+          }
+        ],
+        "rupees": 800,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "soldiers-helm",
+      "name": "Soldier's Helm",
+      "set": "Soldier's Set",
+      "slot": "head",
+      "actor": "Armor_020_Head",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "bokoblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "keese-eyeball",
+              "qty": 3
+            },
+            {
+              "id": "moblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "lizalfos-tail",
+              "qty": 2
+            },
+            {
+              "id": "hinox-guts",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lynel-hoof",
+              "qty": 2
+            },
+            {
+              "id": "lynel-guts",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "soldiers-greaves",
+      "name": "Soldier's Greaves",
+      "set": "Soldier's Set",
+      "slot": "legs",
+      "actor": "Armor_020_Lower",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "bokoblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "keese-eyeball",
+              "qty": 3
+            },
+            {
+              "id": "moblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "lizalfos-tail",
+              "qty": 3
+            },
+            {
+              "id": "hinox-guts",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lynel-hoof",
+              "qty": 2
+            },
+            {
+              "id": "lynel-guts",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "disagreement": "Tier 3: datamine and Game8/Zelda Dungeon (via search) say 1 Hinox Guts + 3 Lizalfos Tail; Zelda Wiki table says 2 Hinox Guts + 2 Lizalfos Tail."
+    },
+    {
+      "id": "soldiers-armor",
+      "name": "Soldier's Armor",
+      "set": "Soldier's Set",
+      "slot": "body",
+      "actor": "Armor_020_Upper",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "bokoblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "keese-eyeball",
+              "qty": 3
+            },
+            {
+              "id": "moblin-guts",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "lizalfos-tail",
+              "qty": 3
+            },
+            {
+              "id": "hinox-guts",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lynel-hoof",
+              "qty": 2
+            },
+            {
+              "id": "lynel-guts",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "disagreement": "Tier 3: datamine and Game8/Zelda Dungeon (via search) say 1 Hinox Guts + 3 Lizalfos Tail; Zelda Wiki table says 2 Hinox Guts + 2 Lizalfos Tail."
+    },
+    {
+      "id": "ancient-helm",
+      "name": "Ancient Helm",
+      "set": "Ancient Set",
+      "slot": "head",
+      "actor": "Armor_021_Head",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ancient-screw",
+              "qty": 5
+            },
+            {
+              "id": "ancient-spring",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 3000
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ancient-spring",
+              "qty": 15
+            },
+            {
+              "id": "ancient-gear",
+              "qty": 10
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 4000
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ancient-shaft",
+              "qty": 15
+            },
+            {
+              "id": "ancient-core",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 5000
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "star-fragment",
+              "qty": 1
+            },
+            {
+              "id": "giant-ancient-core",
+              "qty": 2
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 6000
+        }
+      ],
+      "craft": {
+        "shop": "Ancient Oven / Cherry (Akkala Ancient Tech Lab)",
+        "materials": [
+          {
+            "id": "ancient-gear",
+            "qty": 20
+          },
+          {
+            "id": "ancient-shaft",
+            "qty": 5
+          },
+          {
+            "id": "ancient-core",
+            "qty": 3
+          }
+        ],
+        "rupees": 2000,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "ancient-greaves",
+      "name": "Ancient Greaves",
+      "set": "Ancient Set",
+      "slot": "legs",
+      "actor": "Armor_021_Lower",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ancient-screw",
+              "qty": 5
+            },
+            {
+              "id": "ancient-spring",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 3000
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ancient-spring",
+              "qty": 15
+            },
+            {
+              "id": "ancient-gear",
+              "qty": 10
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 4000
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ancient-shaft",
+              "qty": 15
+            },
+            {
+              "id": "ancient-core",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 5000
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "star-fragment",
+              "qty": 1
+            },
+            {
+              "id": "giant-ancient-core",
+              "qty": 2
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 6000
+        }
+      ],
+      "craft": {
+        "shop": "Ancient Oven / Cherry (Akkala Ancient Tech Lab)",
+        "materials": [
+          {
+            "id": "ancient-gear",
+            "qty": 20
+          },
+          {
+            "id": "ancient-spring",
+            "qty": 5
+          },
+          {
+            "id": "ancient-core",
+            "qty": 3
+          }
+        ],
+        "rupees": 2000,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "ancient-cuirass",
+      "name": "Ancient Cuirass",
+      "set": "Ancient Set",
+      "slot": "body",
+      "actor": "Armor_021_Upper",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ancient-screw",
+              "qty": 5
+            },
+            {
+              "id": "ancient-spring",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 3000
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ancient-spring",
+              "qty": 15
+            },
+            {
+              "id": "ancient-gear",
+              "qty": 10
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 4000
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ancient-shaft",
+              "qty": 15
+            },
+            {
+              "id": "ancient-core",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 5000
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "star-fragment",
+              "qty": 1
+            },
+            {
+              "id": "giant-ancient-core",
+              "qty": 2
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 6000
+        }
+      ],
+      "craft": {
+        "shop": "Ancient Oven / Cherry (Akkala Ancient Tech Lab)",
+        "materials": [
+          {
+            "id": "ancient-gear",
+            "qty": 20
+          },
+          {
+            "id": "ancient-screw",
+            "qty": 5
+          },
+          {
+            "id": "ancient-core",
+            "qty": 3
+          }
+        ],
+        "rupees": 2000,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "diamond-circlet",
+      "name": "Diamond Circlet",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_024_Head",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "diamond",
+              "qty": 2
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "diamond",
+              "qty": 4
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "diamond",
+              "qty": 6
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "diamond",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "craft": {
+        "shop": "Starlight Memories (Gerudo Town)",
+        "materials": [
+          {
+            "id": "diamond",
+            "qty": 3
+          }
+        ],
+        "rupees": 1500,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "ruby-circlet",
+      "name": "Ruby Circlet",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_025_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 2
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 4
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 6
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "craft": {
+        "shop": "Starlight Memories (Gerudo Town)",
+        "materials": [
+          {
+            "id": "ruby",
+            "qty": 3
+          }
+        ],
+        "rupees": 500,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "sapphire-circlet",
+      "name": "Sapphire Circlet",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_026_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 2
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 4
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 6
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "craft": {
+        "shop": "Starlight Memories (Gerudo Town)",
+        "materials": [
+          {
+            "id": "sapphire",
+            "qty": 3
+          }
+        ],
+        "rupees": 800,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "topaz-earrings",
+      "name": "Topaz Earrings",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_027_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 2
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 4
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 6
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "craft": {
+        "shop": "Starlight Memories (Gerudo Town)",
+        "materials": [
+          {
+            "id": "topaz",
+            "qty": 5
+          }
+        ],
+        "rupees": 500,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "opal-earrings",
+      "name": "Opal Earrings",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_028_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 5
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 8
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 16
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 20
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "craft": {
+        "shop": "Starlight Memories (Gerudo Town)",
+        "materials": [
+          {
+            "id": "opal",
+            "qty": 8
+          }
+        ],
+        "rupees": 200,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "amber-earrings",
+      "name": "Amber Earrings",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_029_Head",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 5
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 10
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 20
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 30
+            },
+            {
+              "id": "flint",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "craft": {
+        "shop": "Starlight Memories (Gerudo Town)",
+        "materials": [
+          {
+            "id": "amber",
+            "qty": 10
+          }
+        ],
+        "rupees": 100,
+        "note": "Base piece is crafted (materials + rupees), then enhanced by Great Fairies. Verified against Zelda Wiki shop tables (Starlight Memories, Gerudo Secret Club, Cherry)."
+      }
+    },
+    {
+      "id": "rubber-helm",
+      "name": "Rubber Helm",
+      "set": "Rubber Set",
+      "slot": "head",
+      "actor": "Armor_046_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "yellow-chuchu-jelly",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "yellow-chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "voltfruit",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "zapshroom",
+              "qty": 5
+            },
+            {
+              "id": "yellow-lizalfos-tail",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "yellow-lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "topaz",
+              "qty": 10
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "rubber-tights",
+      "name": "Rubber Tights",
+      "set": "Rubber Set",
+      "slot": "legs",
+      "actor": "Armor_046_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "yellow-chuchu-jelly",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "yellow-chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "voltfruit",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "zapshroom",
+              "qty": 5
+            },
+            {
+              "id": "yellow-lizalfos-tail",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "yellow-lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "topaz",
+              "qty": 10
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "rubber-armor",
+      "name": "Rubber Armor",
+      "set": "Rubber Set",
+      "slot": "body",
+      "actor": "Armor_046_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "yellow-chuchu-jelly",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "yellow-chuchu-jelly",
+              "qty": 5
+            },
+            {
+              "id": "voltfruit",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "zapshroom",
+              "qty": 5
+            },
+            {
+              "id": "yellow-lizalfos-tail",
+              "qty": 5
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "yellow-lizalfos-tail",
+              "qty": 10
+            },
+            {
+              "id": "topaz",
+              "qty": 10
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "barbarian-helm",
+      "name": "Barbarian Helm",
+      "set": "Barbarian Set",
+      "slot": "head",
+      "actor": "Armor_048_Head",
+      "defense": null,
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "lynel-horn",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "lynel-horn",
+              "qty": 3
+            },
+            {
+              "id": "lynel-hoof",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "lynel-hoof",
+              "qty": 4
+            },
+            {
+              "id": "lynel-guts",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lynel-guts",
+              "qty": 2
+            },
+            {
+              "id": "shard-of-dinraals-horn",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "barbarian-leg-wraps",
+      "name": "Barbarian Leg Wraps",
+      "set": "Barbarian Set",
+      "slot": "legs",
+      "actor": "Armor_048_Lower",
+      "defense": null,
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "lynel-horn",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "lynel-horn",
+              "qty": 3
+            },
+            {
+              "id": "lynel-hoof",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "lynel-hoof",
+              "qty": 4
+            },
+            {
+              "id": "lynel-guts",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lynel-guts",
+              "qty": 2
+            },
+            {
+              "id": "shard-of-naydras-horn",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "barbarian-armor",
+      "name": "Barbarian Armor",
+      "set": "Barbarian Set",
+      "slot": "body",
+      "actor": "Armor_048_Upper",
+      "defense": null,
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "lynel-horn",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "lynel-horn",
+              "qty": 3
+            },
+            {
+              "id": "lynel-hoof",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "lynel-hoof",
+              "qty": 4
+            },
+            {
+              "id": "lynel-guts",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lynel-guts",
+              "qty": 2
+            },
+            {
+              "id": "shard-of-faroshs-horn",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "sand-boots",
+      "name": "Sand Boots",
+      "set": null,
+      "slot": "legs",
+      "actor": "Armor_049_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "molduga-fin",
+              "qty": 5
+            },
+            {
+              "id": "hightail-lizard",
+              "qty": 10
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "molduga-fin",
+              "qty": 10
+            },
+            {
+              "id": "swift-carrot",
+              "qty": 10
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "molduga-guts",
+              "qty": 2
+            },
+            {
+              "id": "rushroom",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "molduga-guts",
+              "qty": 4
+            },
+            {
+              "id": "swift-violet",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "champions-tunic",
+      "name": "Champion's Tunic",
+      "set": null,
+      "slot": "body",
+      "actor": "Armor_116_Upper",
+      "defense": {
+        "base": 5,
+        "tiers": [
+          8,
+          14,
+          22,
+          32
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "silent-princess",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "silent-princess",
+              "qty": 3
+            },
+            {
+              "id": "shard-of-faroshs-horn",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "silent-princess",
+              "qty": 3
+            },
+            {
+              "id": "shard-of-naydras-horn",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "silent-princess",
+              "qty": 10
+            },
+            {
+              "id": "shard-of-dinraals-horn",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "snow-boots",
+      "name": "Snow Boots",
+      "set": null,
+      "slot": "legs",
+      "actor": "Armor_141_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "octorok-tentacle",
+              "qty": 5
+            },
+            {
+              "id": "hightail-lizard",
+              "qty": 10
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "octo-balloon",
+              "qty": 5
+            },
+            {
+              "id": "swift-carrot",
+              "qty": 10
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "octorok-eyeball",
+              "qty": 5
+            },
+            {
+              "id": "rushroom",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "naydras-scale",
+              "qty": 2
+            },
+            {
+              "id": "swift-violet",
+              "qty": 15
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "vah-ruta-divine-helm",
+      "name": "Vah Ruta Divine Helm",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_181_Head",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ancient-screw",
+              "qty": 5
+            },
+            {
+              "id": "ancient-spring",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 3000
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ancient-spring",
+              "qty": 15
+            },
+            {
+              "id": "ancient-gear",
+              "qty": 10
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 4000
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ancient-shaft",
+              "qty": 15
+            },
+            {
+              "id": "ancient-core",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 5000
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "star-fragment",
+              "qty": 1
+            },
+            {
+              "id": "giant-ancient-core",
+              "qty": 2
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 6000
+        }
+      ]
+    },
+    {
+      "id": "vah-medoh-divine-helm",
+      "name": "Vah Medoh Divine Helm",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_182_Head",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ancient-screw",
+              "qty": 5
+            },
+            {
+              "id": "ancient-spring",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 3000
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ancient-spring",
+              "qty": 15
+            },
+            {
+              "id": "ancient-gear",
+              "qty": 10
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 4000
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ancient-shaft",
+              "qty": 15
+            },
+            {
+              "id": "ancient-core",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 5000
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "star-fragment",
+              "qty": 1
+            },
+            {
+              "id": "giant-ancient-core",
+              "qty": 2
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 6000
+        }
+      ]
+    },
+    {
+      "id": "vah-rudania-divine-helm",
+      "name": "Vah Rudania Divine Helm",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_183_Head",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ancient-screw",
+              "qty": 5
+            },
+            {
+              "id": "ancient-spring",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 3000
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ancient-spring",
+              "qty": 15
+            },
+            {
+              "id": "ancient-gear",
+              "qty": 10
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 4000
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ancient-shaft",
+              "qty": 15
+            },
+            {
+              "id": "ancient-core",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 5000
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "star-fragment",
+              "qty": 1
+            },
+            {
+              "id": "giant-ancient-core",
+              "qty": 2
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 6000
+        }
+      ]
+    },
+    {
+      "id": "vah-naboris-divine-helm",
+      "name": "Vah Naboris Divine Helm",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_184_Head",
+      "defense": {
+        "base": 4,
+        "tiers": [
+          7,
+          12,
+          18,
+          28
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ancient-screw",
+              "qty": 5
+            },
+            {
+              "id": "ancient-spring",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 3000
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ancient-spring",
+              "qty": 15
+            },
+            {
+              "id": "ancient-gear",
+              "qty": 10
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 4000
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ancient-shaft",
+              "qty": 15
+            },
+            {
+              "id": "ancient-core",
+              "qty": 5
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 5000
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "star-fragment",
+              "qty": 1
+            },
+            {
+              "id": "giant-ancient-core",
+              "qty": 2
+            }
+          ],
+          "rupees": 0,
+          "datamineCreatingPrice": 6000
+        }
+      ]
+    },
+    {
+      "id": "cap-of-time",
+      "name": "Cap of Time",
+      "set": "Hero of Time Set",
+      "slot": "head",
+      "actor": "Armor_200_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 15
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 30
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "disagreement": "Datamine and Game8 say Amber 3/5/15/30 (+1 Star Fragment each); Zelda Wiki table says Amber 1/3/5/10."
+    },
+    {
+      "id": "trousers-of-time",
+      "name": "Trousers of Time",
+      "set": "Hero of Time Set",
+      "slot": "legs",
+      "actor": "Armor_200_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 15
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 30
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "disagreement": "Datamine and Game8 say Amber 3/5/15/30 (+1 Star Fragment each); Zelda Wiki table says Amber 1/3/5/10."
+    },
+    {
+      "id": "tunic-of-time",
+      "name": "Tunic of Time",
+      "set": "Hero of Time Set",
+      "slot": "body",
+      "actor": "Armor_200_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 15
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "amber",
+              "qty": 30
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "disagreement": "Datamine and Game8 say Amber 3/5/15/30 (+1 Star Fragment each); Zelda Wiki table says Amber 1/3/5/10."
+    },
+    {
+      "id": "cap-of-the-wind",
+      "name": "Cap of the Wind",
+      "set": "Hero of Winds Set",
+      "slot": "head",
+      "actor": "Armor_205_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 20
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "disagreement": "Datamine and Zelda Dungeon say Opal 3/5/10/20 (+1 Star Fragment each); Zelda Wiki table says Opal 1/3/5/10."
+    },
+    {
+      "id": "trousers-of-the-wind",
+      "name": "Trousers of the Wind",
+      "set": "Hero of Winds Set",
+      "slot": "legs",
+      "actor": "Armor_205_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 20
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "disagreement": "Datamine and Zelda Dungeon say Opal 3/5/10/20 (+1 Star Fragment each); Zelda Wiki table says Opal 1/3/5/10."
+    },
+    {
+      "id": "tunic-of-the-wind",
+      "name": "Tunic of the Wind",
+      "set": "Hero of Winds Set",
+      "slot": "body",
+      "actor": "Armor_205_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "opal",
+              "qty": 20
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ],
+      "disagreement": "Datamine and Zelda Dungeon say Opal 3/5/10/20 (+1 Star Fragment each); Zelda Wiki table says Opal 1/3/5/10."
+    },
+    {
+      "id": "cap-of-twilight",
+      "name": "Cap of Twilight",
+      "set": "Hero of Twilight Set",
+      "slot": "head",
+      "actor": "Armor_210_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 1
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "trousers-of-twilight",
+      "name": "Trousers of Twilight",
+      "set": "Hero of Twilight Set",
+      "slot": "legs",
+      "actor": "Armor_210_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 1
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "tunic-of-twilight",
+      "name": "Tunic of Twilight",
+      "set": "Hero of Twilight Set",
+      "slot": "body",
+      "actor": "Armor_210_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 1
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "topaz",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "cap-of-the-sky",
+      "name": "Cap of the Sky",
+      "set": "Hero of the Sky Set",
+      "slot": "head",
+      "actor": "Armor_215_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 1
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "trousers-of-the-sky",
+      "name": "Trousers of the Sky",
+      "set": "Hero of the Sky Set",
+      "slot": "legs",
+      "actor": "Armor_215_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 1
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "tunic-of-the-sky",
+      "name": "Tunic of the Sky",
+      "set": "Hero of the Sky Set",
+      "slot": "body",
+      "actor": "Armor_215_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 1
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "sapphire",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "sheiks-mask",
+      "name": "Sheik's Mask",
+      "set": null,
+      "slot": "head",
+      "actor": "Armor_220_Head",
+      "defense": {
+        "base": 2,
+        "tiers": [
+          4,
+          6,
+          9,
+          16
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "silent-princess",
+              "qty": 1
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "silent-princess",
+              "qty": 2
+            },
+            {
+              "id": "star-fragment",
+              "qty": 2
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "silent-princess",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 3
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "silent-princess",
+              "qty": 4
+            },
+            {
+              "id": "star-fragment",
+              "qty": 4
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "fierce-deity-mask",
+      "name": "Fierce Deity Mask",
+      "set": "Fierce Deity Set",
+      "slot": "head",
+      "actor": "Armor_225_Head",
+      "defense": null,
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "hinox-toenail",
+              "qty": 5
+            },
+            {
+              "id": "dinraals-scale",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "hinox-tooth",
+              "qty": 5
+            },
+            {
+              "id": "dinraals-claw",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "hinox-guts",
+              "qty": 2
+            },
+            {
+              "id": "shard-of-dinraals-fang",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lynel-guts",
+              "qty": 2
+            },
+            {
+              "id": "shard-of-dinraals-horn",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "fierce-deity-boots",
+      "name": "Fierce Deity Boots",
+      "set": "Fierce Deity Set",
+      "slot": "legs",
+      "actor": "Armor_225_Lower",
+      "defense": null,
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "hinox-toenail",
+              "qty": 5
+            },
+            {
+              "id": "faroshs-scale",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "hinox-tooth",
+              "qty": 5
+            },
+            {
+              "id": "faroshs-claw",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "hinox-guts",
+              "qty": 2
+            },
+            {
+              "id": "shard-of-faroshs-fang",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lynel-guts",
+              "qty": 2
+            },
+            {
+              "id": "shard-of-faroshs-horn",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "fierce-deity-armor",
+      "name": "Fierce Deity Armor",
+      "set": "Fierce Deity Set",
+      "slot": "body",
+      "actor": "Armor_225_Upper",
+      "defense": null,
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "hinox-toenail",
+              "qty": 5
+            },
+            {
+              "id": "naydras-scale",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "hinox-tooth",
+              "qty": 5
+            },
+            {
+              "id": "naydras-claw",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "hinox-guts",
+              "qty": 2
+            },
+            {
+              "id": "shard-of-naydras-fang",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "lynel-guts",
+              "qty": 2
+            },
+            {
+              "id": "shard-of-naydras-horn",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "cap-of-the-hero",
+      "name": "Cap of the Hero",
+      "set": "Hero Set",
+      "slot": "head",
+      "actor": "Armor_230_Head",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 1
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "trousers-of-the-hero",
+      "name": "Trousers of the Hero",
+      "set": "Hero Set",
+      "slot": "legs",
+      "actor": "Armor_230_Lower",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 1
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    },
+    {
+      "id": "tunic-of-the-hero",
+      "name": "Tunic of the Hero",
+      "set": "Hero Set",
+      "slot": "body",
+      "actor": "Armor_230_Upper",
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 1
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 2,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 3
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 3,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 5
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        },
+        {
+          "tier": 4,
+          "materials": [
+            {
+              "id": "ruby",
+              "qty": 10
+            },
+            {
+              "id": "star-fragment",
+              "qty": 1
+            }
+          ],
+          "rupees": 0
+        }
+      ]
+    }
+  ],
+  "notUpgradable": "Not in the recipe data, so not upgradable in BotW: e.g. Gerudo set, Royal Guard set, Phantom set, Dark set, Salvager set, Island Lobster Shirt, Warm Doublet, Thunder Helm, Zant/Midna/Majora masks, Tingle set, Bokoblin/Moblin/Lizalfos/Lynel masks, Champion items other than the Tunic. (List not exhaustive; derived from absence.)",
+  "materialsNotInDataTs": {
+    "amber": {
+      "name": "Amber",
+      "actors": [
+        "Item_Ore_F"
+      ]
+    },
+    "opal": {
+      "name": "Opal",
+      "actors": [
+        "Item_Ore_E"
+      ]
+    },
+    "sapphire": {
+      "name": "Sapphire",
+      "actors": [
+        "Item_Ore_C"
+      ]
+    },
+    "ruby": {
+      "name": "Ruby",
+      "actors": [
+        "Item_Ore_B"
+      ]
+    },
+    "luminous-stone": {
+      "name": "Luminous Stone",
+      "actors": [
+        "Item_Ore_G"
+      ]
+    },
+    "diamond": {
+      "name": "Diamond",
+      "actors": [
+        "Item_Ore_A"
+      ]
+    },
+    "flint": {
+      "name": "Flint",
+      "actors": [
+        "Item_Ore_I"
+      ]
+    },
+    "topaz": {
+      "name": "Topaz",
+      "actors": [
+        "Item_Ore_D"
+      ]
+    }
+  }
+}

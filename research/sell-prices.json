@@ -1,0 +1,1569 @@
+{
+  "meta": {
+    "description": "BotW ingredient sell prices and the cooked-dish sale-price formula, for the planned sell optimizer.",
+    "accessed": "2026-11-28",
+    "shape": "ingredients: { [ingredientId from src/engine/data.ts]: { name, sell, buyBase, cookLowPrice?, buy?: [{shop, price}] } }",
+    "sources": [
+      {
+        "name": "zeldaret/botw decompilation, src/Game/Cooking/cookManager.cpp (CookingMgr::cookCalcItemPrice, cookFail)",
+        "url": "https://github.com/zeldaret/botw/blob/master/src/Game/Cooking/cookManager.cpp",
+        "license": "no license declared on GitHub; only the formula (facts) is recorded",
+        "use": "formula"
+      },
+      {
+        "name": "Pistonite/botw-recipe research/output/actor-data.yaml and cookdata-system.yaml (datamined ActorInfo itemSellingPrice/itemBuyingPrice, CookData num_material_multiplier)",
+        "url": "https://github.com/Pistonite/botw-recipe/tree/main/research/output",
+        "license": "MIT",
+        "use": "sell, buyBase, cookLowPrice, multipliers"
+      },
+      {
+        "name": "Zelda Wiki, Materials in Breath of the Wild",
+        "url": "https://zeldawiki.wiki/wiki/Materials_in_Breath_of_the_Wild",
+        "license": "CC BY-SA",
+        "use": "sell cross-check: identical to the datamine for all 139 data.ts ingredients"
+      },
+      {
+        "name": "Zelda Wiki, Cooking in Breath of the Wild (Selling section)",
+        "url": "https://zeldawiki.wiki/wiki/Cooking_in_Breath_of_the_Wild",
+        "license": "CC BY-SA",
+        "use": "formula cross-check, single-Acorn example"
+      },
+      {
+        "name": "Zelda Wiki shop pages using Template:Wares with game=BotW (168 pages scanned)",
+        "url": "https://zeldawiki.wiki/wiki/Special:WhatLinksHere/Template:Wares",
+        "license": "CC BY-SA",
+        "use": "buy[] shop listings"
+      },
+      {
+        "name": "Gamertag Mythras, BotW rupee farming guide",
+        "url": "https://gamertagmythras.com/blog/zelda-breath-of-the-wild/botw-rupee-farming-guide",
+        "license": "all rights reserved (numbers only recorded)",
+        "use": "worked examples (author-computed, not in-game screenshots)"
+      }
+    ],
+    "confidence": "High for sell and the formula (datamine, decompiled code and wiki agree). buyBase is the datamined itemBuyingPrice: it is the cap input of the formula and matches the price at most shops. buy[] lists only shops the wiki has transcribed; a missing buy[] does not prove an item is unsold. Zelda Wiki infobox \"cost\" fields were NOT used: many simply repeat the sell value."
+  },
+  "formula": {
+    "steps": [
+      "sum = sum of itemSellingPrice over every ingredient copy; Star Fragment and dragon parts (tag CookLowPrice) count 1 each",
+      "n = number of ingredient copies (1..5)",
+      "p = trunc(float32(multiplier[n-1]) * sum)",
+      "if p >= 1 and p % 10 != 0: p = p + 10 - p % 10   (round UP to the next multiple of 10)",
+      "p = min(p, cap), cap = sum of buyBase (itemBuyingPrice) over every copy; CookLowPrice items add 1",
+      "p = max(p, 2)"
+    ],
+    "multipliers": [
+      1.5,
+      1.7999999523162842,
+      2.0999999046325684,
+      2.4000000953674316,
+      2.799999952316284
+    ],
+    "multipliersNominal": [
+      1.5,
+      1.8,
+      2.1,
+      2.4,
+      2.8
+    ],
+    "specialResults": {
+      "fairy-tonic": 2,
+      "dubious-food": 2,
+      "rock-hard-food": 2
+    },
+    "effectsMatter": false,
+    "criticalCookMatters": false,
+    "notes": [
+      "There is no 999 cap in the code; five-ingredient Lynel Guts elixirs exceed 2000.",
+      "Price depends on ingredients only. Effect, potency, hearts and a critical success do not change it. Meals and elixirs use the same rule.",
+      "The cap binds only for cheap dishes where rounding up to 10 overshoots, e.g. 1 Acorn: 2*1.5=3 -> 10 -> capped at 8.",
+      "float32 multipliers (1.79999995 etc.) never change the result after rounding up to 10, but trunc-then-ceil is the exact order.",
+      "Roasted/frozen foods have fixed prices of their own (not covered here; available in the Pistonite actor-data dump)."
+    ]
+  },
+  "ingredients": {
+    "apple": {
+      "name": "Apple",
+      "sell": 3,
+      "buyBase": 12,
+      "buy": [
+        {
+          "shop": "Gartan",
+          "price": 12
+        },
+        {
+          "shop": "General Shoppe",
+          "price": 12
+        }
+      ]
+    },
+    "wildberry": {
+      "name": "Wildberry",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "hylian-shroom": {
+      "name": "Hylian Shroom",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "palm-fruit": {
+      "name": "Palm Fruit",
+      "sell": 4,
+      "buyBase": 16,
+      "buy": [
+        {
+          "shop": "Kara Kara Bazaar",
+          "price": 16
+        },
+        {
+          "shop": "Chumin",
+          "price": 16
+        }
+      ]
+    },
+    "hyrule-herb": {
+      "name": "Hyrule Herb",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "hyrule-bass": {
+      "name": "Hyrule Bass",
+      "sell": 6,
+      "buyBase": 24
+    },
+    "sanke-carp": {
+      "name": "Sanke Carp",
+      "sell": 20,
+      "buyBase": 80
+    },
+    "raw-meat": {
+      "name": "Raw Meat",
+      "sell": 8,
+      "buyBase": 32,
+      "buy": [
+        {
+          "shop": "Cambo",
+          "price": 32
+        },
+        {
+          "shop": "Mezer",
+          "price": 32
+        }
+      ]
+    },
+    "raw-bird-drumstick": {
+      "name": "Raw Bird Drumstick",
+      "sell": 8,
+      "buyBase": 32
+    },
+    "raw-bird-thigh": {
+      "name": "Raw Bird Thigh",
+      "sell": 15,
+      "buyBase": 60,
+      "buy": [
+        {
+          "shop": "Mezer",
+          "price": 60
+        }
+      ]
+    },
+    "raw-prime-meat": {
+      "name": "Raw Prime Meat",
+      "sell": 15,
+      "buyBase": 60,
+      "buy": [
+        {
+          "shop": "Mezer",
+          "price": 60
+        }
+      ]
+    },
+    "raw-gourmet-meat": {
+      "name": "Raw Gourmet Meat",
+      "sell": 35,
+      "buyBase": 140
+    },
+    "raw-whole-bird": {
+      "name": "Raw Whole Bird",
+      "sell": 35,
+      "buyBase": 140
+    },
+    "chickaloo-tree-nut": {
+      "name": "Chickaloo Tree Nut",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "acorn": {
+      "name": "Acorn",
+      "sell": 2,
+      "buyBase": 8,
+      "buy": [
+        {
+          "shop": "Gartan",
+          "price": 8
+        }
+      ]
+    },
+    "rock-salt": {
+      "name": "Rock Salt",
+      "sell": 2,
+      "buyBase": 12,
+      "buy": [
+        {
+          "shop": "Goron Gusto Shop",
+          "price": 12
+        },
+        {
+          "shop": "Coral Reef",
+          "price": 12
+        },
+        {
+          "shop": "Giro",
+          "price": 12
+        },
+        {
+          "shop": "Mezer",
+          "price": 12
+        },
+        {
+          "shop": "Stall",
+          "price": 12
+        }
+      ]
+    },
+    "hylian-rice": {
+      "name": "Hylian Rice",
+      "sell": 3,
+      "buyBase": 12,
+      "buy": [
+        {
+          "shop": "General Shoppe",
+          "price": 12
+        },
+        {
+          "shop": "Coral Reef",
+          "price": 12
+        },
+        {
+          "shop": "East Wind",
+          "price": 12
+        },
+        {
+          "shop": "Yammo",
+          "price": 12
+        },
+        {
+          "shop": "Stall",
+          "price": 12
+        }
+      ]
+    },
+    "tabantha-wheat": {
+      "name": "Tabantha Wheat",
+      "sell": 3,
+      "buyBase": 12,
+      "buy": [
+        {
+          "shop": "The Slippery Falcon",
+          "price": 12
+        },
+        {
+          "shop": "Yammo",
+          "price": 12
+        },
+        {
+          "shop": "Stall",
+          "price": 12
+        }
+      ]
+    },
+    "cane-sugar": {
+      "name": "Cane Sugar",
+      "sell": 3,
+      "buyBase": 12,
+      "buy": [
+        {
+          "shop": "Goron Gusto Shop",
+          "price": 12
+        },
+        {
+          "shop": "General Shoppe",
+          "price": 12
+        },
+        {
+          "shop": "The Slippery Falcon",
+          "price": 12
+        }
+      ]
+    },
+    "goat-butter": {
+      "name": "Goat Butter",
+      "sell": 3,
+      "buyBase": 12,
+      "buy": [
+        {
+          "shop": "Agus",
+          "price": 12
+        },
+        {
+          "shop": "The Slippery Falcon",
+          "price": 12
+        },
+        {
+          "shop": "High Spirits Produce",
+          "price": 12
+        }
+      ]
+    },
+    "fresh-milk": {
+      "name": "Fresh Milk",
+      "sell": 3,
+      "buyBase": 12,
+      "buy": [
+        {
+          "shop": "Agus",
+          "price": 12
+        },
+        {
+          "shop": "East Wind",
+          "price": 12
+        }
+      ]
+    },
+    "goron-spice": {
+      "name": "Goron Spice",
+      "sell": 4,
+      "buyBase": 16,
+      "buy": [
+        {
+          "shop": "Goron Gusto Shop",
+          "price": 16
+        }
+      ]
+    },
+    "bird-egg": {
+      "name": "Bird Egg",
+      "sell": 3,
+      "buyBase": 12,
+      "buy": [
+        {
+          "shop": "Agus",
+          "price": 12
+        },
+        {
+          "shop": "East Wind",
+          "price": 12
+        },
+        {
+          "shop": "High Spirits Produce",
+          "price": 12
+        }
+      ]
+    },
+    "hearty-truffle": {
+      "name": "Hearty Truffle",
+      "sell": 6,
+      "buyBase": 24,
+      "buy": [
+        {
+          "shop": "East Wind",
+          "price": 24
+        },
+        {
+          "shop": "Cambo",
+          "price": 24
+        },
+        {
+          "shop": "Giro",
+          "price": 24
+        }
+      ]
+    },
+    "hearty-bass": {
+      "name": "Hearty Bass",
+      "sell": 18,
+      "buyBase": 72
+    },
+    "hearty-radish": {
+      "name": "Hearty Radish",
+      "sell": 8,
+      "buyBase": 32,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 32
+        },
+        {
+          "shop": "General Shoppe",
+          "price": 32
+        }
+      ]
+    },
+    "hearty-blueshell-snail": {
+      "name": "Hearty Blueshell Snail",
+      "sell": 15,
+      "buyBase": 60
+    },
+    "hearty-durian": {
+      "name": "Hearty Durian",
+      "sell": 15,
+      "buyBase": 60,
+      "buy": [
+        {
+          "shop": "Chumin",
+          "price": 50
+        },
+        {
+          "shop": "Fruit Store",
+          "price": 60
+        }
+      ]
+    },
+    "big-hearty-truffle": {
+      "name": "Big Hearty Truffle",
+      "sell": 15,
+      "buyBase": 60
+    },
+    "hearty-salmon": {
+      "name": "Hearty Salmon",
+      "sell": 10,
+      "buyBase": 40
+    },
+    "hearty-lizard": {
+      "name": "Hearty Lizard",
+      "sell": 20,
+      "buyBase": 100,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 100
+        }
+      ]
+    },
+    "big-hearty-radish": {
+      "name": "Big Hearty Radish",
+      "sell": 15,
+      "buyBase": 60
+    },
+    "stamella-shroom": {
+      "name": "Stamella Shroom",
+      "sell": 5,
+      "buyBase": 20,
+      "buy": [
+        {
+          "shop": "Bugut",
+          "price": 20
+        }
+      ]
+    },
+    "restless-cricket": {
+      "name": "Restless Cricket",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        },
+        {
+          "shop": "Gartan",
+          "price": 10
+        }
+      ]
+    },
+    "courser-bee-honey": {
+      "name": "Courser Bee Honey",
+      "sell": 10,
+      "buyBase": 40
+    },
+    "bright-eyed-crab": {
+      "name": "Bright-Eyed Crab",
+      "sell": 10,
+      "buyBase": 40,
+      "buy": [
+        {
+          "shop": "Bugut",
+          "price": 40
+        }
+      ]
+    },
+    "staminoka-bass": {
+      "name": "Staminoka Bass",
+      "sell": 18,
+      "buyBase": 72,
+      "buy": [
+        {
+          "shop": "Bugut",
+          "price": 72
+        }
+      ]
+    },
+    "energetic-rhino-beetle": {
+      "name": "Energetic Rhino Beetle",
+      "sell": 30,
+      "buyBase": 150,
+      "buy": [
+        {
+          "shop": "Bugut",
+          "price": 150
+        }
+      ]
+    },
+    "endura-shroom": {
+      "name": "Endura Shroom",
+      "sell": 6,
+      "buyBase": 24,
+      "buy": [
+        {
+          "shop": "East Wind",
+          "price": 24
+        }
+      ]
+    },
+    "tireless-frog": {
+      "name": "Tireless Frog",
+      "sell": 20,
+      "buyBase": 100,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 100
+        }
+      ]
+    },
+    "endura-carrot": {
+      "name": "Endura Carrot",
+      "sell": 30,
+      "buyBase": 120
+    },
+    "spicy-pepper": {
+      "name": "Spicy Pepper",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "warm-safflina": {
+      "name": "Warm Safflina",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "summerwing-butterfly": {
+      "name": "Summerwing Butterfly",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        }
+      ]
+    },
+    "sunshroom": {
+      "name": "Sunshroom",
+      "sell": 4,
+      "buyBase": 16,
+      "buy": [
+        {
+          "shop": "The Slippery Falcon",
+          "price": 16
+        },
+        {
+          "shop": "Stall",
+          "price": 16
+        }
+      ]
+    },
+    "warm-darner": {
+      "name": "Warm Darner",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        },
+        {
+          "shop": "Maypin",
+          "price": 10
+        }
+      ]
+    },
+    "sizzlefin-trout": {
+      "name": "Sizzlefin Trout",
+      "sell": 6,
+      "buyBase": 24,
+      "buy": [
+        {
+          "shop": "Coral Reef",
+          "price": 24
+        },
+        {
+          "shop": "Stamm",
+          "price": 24
+        }
+      ]
+    },
+    "hydromelon": {
+      "name": "Hydromelon",
+      "sell": 4,
+      "buyBase": 16,
+      "buy": [
+        {
+          "shop": "Kara Kara Bazaar",
+          "price": 16
+        },
+        {
+          "shop": "Fruit Store",
+          "price": 16
+        }
+      ]
+    },
+    "cool-safflina": {
+      "name": "Cool Safflina",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "winterwing-butterfly": {
+      "name": "Winterwing Butterfly",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        }
+      ]
+    },
+    "chillshroom": {
+      "name": "Chillshroom",
+      "sell": 4,
+      "buyBase": 16,
+      "buy": [
+        {
+          "shop": "Stall",
+          "price": 16
+        }
+      ]
+    },
+    "cold-darner": {
+      "name": "Cold Darner",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        },
+        {
+          "shop": "Maypin",
+          "price": 10
+        }
+      ]
+    },
+    "chillfin-trout": {
+      "name": "Chillfin Trout",
+      "sell": 6,
+      "buyBase": 24,
+      "buy": [
+        {
+          "shop": "Coral Reef",
+          "price": 24
+        }
+      ]
+    },
+    "voltfruit": {
+      "name": "Voltfruit",
+      "sell": 4,
+      "buyBase": 16,
+      "buy": [
+        {
+          "shop": "Fruit Store",
+          "price": 16
+        }
+      ]
+    },
+    "electric-safflina": {
+      "name": "Electric Safflina",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "thunderwing-butterfly": {
+      "name": "Thunderwing Butterfly",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        }
+      ]
+    },
+    "zapshroom": {
+      "name": "Zapshroom",
+      "sell": 4,
+      "buyBase": 16,
+      "buy": [
+        {
+          "shop": "Stall",
+          "price": 16
+        }
+      ]
+    },
+    "electric-darner": {
+      "name": "Electric Darner",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        }
+      ]
+    },
+    "voltfin-trout": {
+      "name": "Voltfin Trout",
+      "sell": 6,
+      "buyBase": 24
+    },
+    "fireproof-lizard": {
+      "name": "Fireproof Lizard",
+      "sell": 5,
+      "buyBase": 25,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 25
+        }
+      ]
+    },
+    "smotherwing-butterfly": {
+      "name": "Smotherwing Butterfly",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        }
+      ]
+    },
+    "rushroom": {
+      "name": "Rushroom",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "swift-carrot": {
+      "name": "Swift Carrot",
+      "sell": 4,
+      "buyBase": 16,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 16
+        },
+        {
+          "shop": "High Spirits Produce",
+          "price": 16
+        }
+      ]
+    },
+    "hightail-lizard": {
+      "name": "Hightail Lizard",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        }
+      ]
+    },
+    "fleet-lotus-seeds": {
+      "name": "Fleet-Lotus Seeds",
+      "sell": 5,
+      "buyBase": 20,
+      "buy": [
+        {
+          "shop": "Stamm",
+          "price": 20
+        }
+      ]
+    },
+    "swift-violet": {
+      "name": "Swift Violet",
+      "sell": 10,
+      "buyBase": 40,
+      "buy": [
+        {
+          "shop": "Coral Reef",
+          "price": 40
+        }
+      ]
+    },
+    "hot-footed-frog": {
+      "name": "Hot-Footed Frog",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        }
+      ]
+    },
+    "blue-nightshade": {
+      "name": "Blue Nightshade",
+      "sell": 4,
+      "buyBase": 16
+    },
+    "sneaky-river-snail": {
+      "name": "Sneaky River Snail",
+      "sell": 6,
+      "buyBase": 24
+    },
+    "sunset-firefly": {
+      "name": "Sunset Firefly",
+      "sell": 2,
+      "buyBase": 10,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 10
+        }
+      ]
+    },
+    "silent-shroom": {
+      "name": "Silent Shroom",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "stealthfin-trout": {
+      "name": "Stealthfin Trout",
+      "sell": 10,
+      "buyBase": 40
+    },
+    "silent-princess": {
+      "name": "Silent Princess",
+      "sell": 10,
+      "buyBase": 30
+    },
+    "mighty-thistle": {
+      "name": "Mighty Thistle",
+      "sell": 5,
+      "buyBase": 20
+    },
+    "bladed-rhino-beetle": {
+      "name": "Bladed Rhino Beetle",
+      "sell": 4,
+      "buyBase": 20
+    },
+    "mighty-bananas": {
+      "name": "Mighty Bananas",
+      "sell": 5,
+      "buyBase": 20,
+      "buy": [
+        {
+          "shop": "Kara Kara Bazaar",
+          "price": 20
+        }
+      ]
+    },
+    "razorshroom": {
+      "name": "Razorshroom",
+      "sell": 5,
+      "buyBase": 20,
+      "buy": [
+        {
+          "shop": "Stall",
+          "price": 20
+        }
+      ]
+    },
+    "mighty-carp": {
+      "name": "Mighty Carp",
+      "sell": 10,
+      "buyBase": 40
+    },
+    "razorclaw-crab": {
+      "name": "Razorclaw Crab",
+      "sell": 8,
+      "buyBase": 32
+    },
+    "mighty-porgy": {
+      "name": "Mighty Porgy",
+      "sell": 10,
+      "buyBase": 40,
+      "buy": [
+        {
+          "shop": "Chumin",
+          "price": 40
+        },
+        {
+          "shop": "Lurelin Village Store",
+          "price": 20
+        }
+      ]
+    },
+    "armoranth": {
+      "name": "Armoranth",
+      "sell": 5,
+      "buyBase": 20
+    },
+    "rugged-rhino-beetle": {
+      "name": "Rugged Rhino Beetle",
+      "sell": 4,
+      "buyBase": 20
+    },
+    "fortified-pumpkin": {
+      "name": "Fortified Pumpkin",
+      "sell": 5,
+      "buyBase": 20,
+      "buy": [
+        {
+          "shop": "Cambo",
+          "price": 20
+        },
+        {
+          "shop": "Olkin's Pumpkins",
+          "price": 20
+        }
+      ]
+    },
+    "ironshroom": {
+      "name": "Ironshroom",
+      "sell": 5,
+      "buyBase": 20,
+      "buy": [
+        {
+          "shop": "Stall",
+          "price": 20
+        }
+      ]
+    },
+    "armored-carp": {
+      "name": "Armored Carp",
+      "sell": 10,
+      "buyBase": 40
+    },
+    "ironshell-crab": {
+      "name": "Ironshell Crab",
+      "sell": 8,
+      "buyBase": 32,
+      "buy": [
+        {
+          "shop": "Lurelin Village Store",
+          "price": 20
+        }
+      ]
+    },
+    "armored-porgy": {
+      "name": "Armored Porgy",
+      "sell": 10,
+      "buyBase": 40,
+      "buy": [
+        {
+          "shop": "Chumin",
+          "price": 40
+        },
+        {
+          "shop": "Lurelin Village Store",
+          "price": 20
+        }
+      ]
+    },
+    "octo-balloon": {
+      "name": "Octo Balloon",
+      "sell": 5,
+      "buyBase": 20,
+      "buy": [
+        {
+          "shop": "Beedle",
+          "price": 20
+        },
+        {
+          "shop": "Lurelin Village Store",
+          "price": 20
+        }
+      ]
+    },
+    "keese-wing": {
+      "name": "Keese Wing",
+      "sell": 2,
+      "buyBase": 8
+    },
+    "chuchu-jelly": {
+      "name": "Chuchu Jelly",
+      "sell": 5,
+      "buyBase": 20
+    },
+    "octorok-tentacle": {
+      "name": "Octorok Tentacle",
+      "sell": 10,
+      "buyBase": 40
+    },
+    "bokoblin-horn": {
+      "name": "Bokoblin Horn",
+      "sell": 3,
+      "buyBase": 12
+    },
+    "moblin-horn": {
+      "name": "Moblin Horn",
+      "sell": 5,
+      "buyBase": 20
+    },
+    "hinox-toenail": {
+      "name": "Hinox Toenail",
+      "sell": 20,
+      "buyBase": 80
+    },
+    "lizalfos-horn": {
+      "name": "Lizalfos Horn",
+      "sell": 10,
+      "buyBase": 40
+    },
+    "lynel-horn": {
+      "name": "Lynel Horn",
+      "sell": 40,
+      "buyBase": 160
+    },
+    "ancient-screw": {
+      "name": "Ancient Screw",
+      "sell": 12,
+      "buyBase": 48,
+      "buy": [
+        {
+          "shop": "Teli",
+          "price": 48
+        }
+      ]
+    },
+    "ancient-spring": {
+      "name": "Ancient Spring",
+      "sell": 15,
+      "buyBase": 60,
+      "buy": [
+        {
+          "shop": "Teli",
+          "price": 60
+        }
+      ]
+    },
+    "bokoblin-fang": {
+      "name": "Bokoblin Fang",
+      "sell": 8,
+      "buyBase": 32
+    },
+    "electric-keese-wing": {
+      "name": "Electric Keese Wing",
+      "sell": 6,
+      "buyBase": 24
+    },
+    "fire-keese-wing": {
+      "name": "Fire Keese Wing",
+      "sell": 6,
+      "buyBase": 24
+    },
+    "ice-keese-wing": {
+      "name": "Ice Keese Wing",
+      "sell": 6,
+      "buyBase": 24
+    },
+    "octorok-eyeball": {
+      "name": "Octorok Eyeball",
+      "sell": 25,
+      "buyBase": 100
+    },
+    "moblin-fang": {
+      "name": "Moblin Fang",
+      "sell": 12,
+      "buyBase": 45
+    },
+    "lizalfos-talon": {
+      "name": "Lizalfos Talon",
+      "sell": 15,
+      "buyBase": 60
+    },
+    "white-chuchu-jelly": {
+      "name": "White Chuchu Jelly",
+      "sell": 10,
+      "buyBase": 40
+    },
+    "red-chuchu-jelly": {
+      "name": "Red Chuchu Jelly",
+      "sell": 10,
+      "buyBase": 40
+    },
+    "yellow-chuchu-jelly": {
+      "name": "Yellow Chuchu Jelly",
+      "sell": 10,
+      "buyBase": 40
+    },
+    "hinox-tooth": {
+      "name": "Hinox Tooth",
+      "sell": 35,
+      "buyBase": 140
+    },
+    "lynel-hoof": {
+      "name": "Lynel Hoof",
+      "sell": 50,
+      "buyBase": 200
+    },
+    "molduga-fin": {
+      "name": "Molduga Fin",
+      "sell": 30,
+      "buyBase": 120
+    },
+    "ancient-gear": {
+      "name": "Ancient Gear",
+      "sell": 30,
+      "buyBase": 120,
+      "buy": [
+        {
+          "shop": "Teli",
+          "price": 120
+        },
+        {
+          "shop": "Slippery Falcon (Tarrey Town Branch)",
+          "price": 120
+        }
+      ]
+    },
+    "ancient-shaft": {
+      "name": "Ancient Shaft",
+      "sell": 40,
+      "buyBase": 160,
+      "buy": [
+        {
+          "shop": "Teli",
+          "price": 160
+        }
+      ]
+    },
+    "bokoblin-guts": {
+      "name": "Bokoblin Guts",
+      "sell": 20,
+      "buyBase": 80,
+      "buy": [
+        {
+          "shop": "High Spirits Produce",
+          "price": 80
+        }
+      ]
+    },
+    "moblin-guts": {
+      "name": "Moblin Guts",
+      "sell": 25,
+      "buyBase": 100
+    },
+    "hinox-guts": {
+      "name": "Hinox Guts",
+      "sell": 80,
+      "buyBase": 320
+    },
+    "lynel-guts": {
+      "name": "Lynel Guts",
+      "sell": 200,
+      "buyBase": 800
+    },
+    "molduga-guts": {
+      "name": "Molduga Guts",
+      "sell": 110,
+      "buyBase": 440
+    },
+    "keese-eyeball": {
+      "name": "Keese Eyeball",
+      "sell": 20,
+      "buyBase": 80
+    },
+    "lizalfos-tail": {
+      "name": "Lizalfos Tail",
+      "sell": 28,
+      "buyBase": 112,
+      "buy": [
+        {
+          "shop": "Kara Kara Bazaar",
+          "price": 112
+        }
+      ]
+    },
+    "icy-lizalfos-tail": {
+      "name": "Icy Lizalfos Tail",
+      "sell": 35,
+      "buyBase": 140
+    },
+    "red-lizalfos-tail": {
+      "name": "Red Lizalfos Tail",
+      "sell": 35,
+      "buyBase": 140
+    },
+    "yellow-lizalfos-tail": {
+      "name": "Yellow Lizalfos Tail",
+      "sell": 35,
+      "buyBase": 140
+    },
+    "ancient-core": {
+      "name": "Ancient Core",
+      "sell": 80,
+      "buyBase": 320,
+      "buy": [
+        {
+          "shop": "Teli",
+          "price": 320
+        }
+      ]
+    },
+    "giant-ancient-core": {
+      "name": "Giant Ancient Core",
+      "sell": 200,
+      "buyBase": 800
+    },
+    "fairy": {
+      "name": "Fairy",
+      "sell": 2,
+      "buyBase": 10
+    },
+    "star-fragment": {
+      "name": "Star Fragment",
+      "sell": 300,
+      "buyBase": 1500,
+      "cookLowPrice": true
+    },
+    "dinraals-scale": {
+      "name": "Dinraal's Scale",
+      "sell": 150,
+      "buyBase": 600,
+      "cookLowPrice": true
+    },
+    "dinraals-claw": {
+      "name": "Dinraal's Claw",
+      "sell": 180,
+      "buyBase": 720,
+      "cookLowPrice": true
+    },
+    "shard-of-dinraals-fang": {
+      "name": "Shard of Dinraal's Fang",
+      "sell": 250,
+      "buyBase": 1000,
+      "cookLowPrice": true
+    },
+    "shard-of-dinraals-horn": {
+      "name": "Shard of Dinraal's Horn",
+      "sell": 300,
+      "buyBase": 1200,
+      "cookLowPrice": true
+    },
+    "naydras-scale": {
+      "name": "Naydra's Scale",
+      "sell": 150,
+      "buyBase": 600,
+      "cookLowPrice": true
+    },
+    "naydras-claw": {
+      "name": "Naydra's Claw",
+      "sell": 180,
+      "buyBase": 720,
+      "cookLowPrice": true
+    },
+    "shard-of-naydras-fang": {
+      "name": "Shard of Naydra's Fang",
+      "sell": 250,
+      "buyBase": 1000,
+      "cookLowPrice": true
+    },
+    "shard-of-naydras-horn": {
+      "name": "Shard of Naydra's Horn",
+      "sell": 300,
+      "buyBase": 1200,
+      "cookLowPrice": true
+    },
+    "faroshs-scale": {
+      "name": "Farosh's Scale",
+      "sell": 150,
+      "buyBase": 600,
+      "cookLowPrice": true
+    },
+    "faroshs-claw": {
+      "name": "Farosh's Claw",
+      "sell": 180,
+      "buyBase": 720,
+      "cookLowPrice": true
+    },
+    "shard-of-faroshs-fang": {
+      "name": "Shard of Farosh's Fang",
+      "sell": 250,
+      "buyBase": 1000,
+      "cookLowPrice": true
+    },
+    "shard-of-faroshs-horn": {
+      "name": "Shard of Farosh's Horn",
+      "sell": 300,
+      "buyBase": 1200,
+      "cookLowPrice": true
+    }
+  },
+  "notInDataTs": {
+    "monster-extract": {
+      "name": "Monster Extract",
+      "sell": 3,
+      "buyBase": null,
+      "note": "Not in data.ts. sell=3 from Zelda Wiki Materials page; buyBase absent from the Pistonite actor-data dump (unverified).",
+      "buy": [
+        {
+          "shop": "Fang and Bone",
+          "price": null
+        }
+      ]
+    },
+    "flint": {
+      "name": "Flint",
+      "sell": 5,
+      "buyBase": 20,
+      "note": "Not a cooking ingredient (ore/gem); cooking it gives Rock-Hard Food. Also used for armor upgrades / selling."
+    },
+    "amber": {
+      "name": "Amber",
+      "sell": 30,
+      "buyBase": 120,
+      "note": "Not a cooking ingredient (ore/gem); cooking it gives Rock-Hard Food. Also used for armor upgrades / selling.",
+      "buy": [
+        {
+          "shop": "Kairo",
+          "price": 60
+        }
+      ]
+    },
+    "opal": {
+      "name": "Opal",
+      "sell": 60,
+      "buyBase": 240,
+      "note": "Not a cooking ingredient (ore/gem); cooking it gives Rock-Hard Food. Also used for armor upgrades / selling.",
+      "buy": [
+        {
+          "shop": "Kairo",
+          "price": 80
+        }
+      ]
+    },
+    "luminous-stone": {
+      "name": "Luminous Stone",
+      "sell": 70,
+      "buyBase": 280,
+      "note": "Not a cooking ingredient (ore/gem); cooking it gives Rock-Hard Food. Also used for armor upgrades / selling."
+    },
+    "topaz": {
+      "name": "Topaz",
+      "sell": 180,
+      "buyBase": 720,
+      "note": "Not a cooking ingredient (ore/gem); cooking it gives Rock-Hard Food. Also used for armor upgrades / selling.",
+      "buy": [
+        {
+          "shop": "Kairo",
+          "price": 360
+        }
+      ]
+    },
+    "ruby": {
+      "name": "Ruby",
+      "sell": 210,
+      "buyBase": 840,
+      "note": "Not a cooking ingredient (ore/gem); cooking it gives Rock-Hard Food. Also used for armor upgrades / selling.",
+      "buy": [
+        {
+          "shop": "Kairo",
+          "price": 420
+        }
+      ]
+    },
+    "sapphire": {
+      "name": "Sapphire",
+      "sell": 260,
+      "buyBase": 1040,
+      "note": "Not a cooking ingredient (ore/gem); cooking it gives Rock-Hard Food. Also used for armor upgrades / selling.",
+      "buy": [
+        {
+          "shop": "Ore and More",
+          "price": null
+        },
+        {
+          "shop": "Kairo",
+          "price": 520
+        }
+      ]
+    },
+    "diamond": {
+      "name": "Diamond",
+      "sell": 500,
+      "buyBase": 2000,
+      "note": "Not a cooking ingredient (ore/gem); cooking it gives Rock-Hard Food. Also used for armor upgrades / selling."
+    },
+    "wood": {
+      "name": "Wood",
+      "sell": 2,
+      "buyBase": 12,
+      "note": "Not a cooking ingredient (wood bundle); cooking it gives Rock-Hard Food."
+    }
+  },
+  "examples": [
+    {
+      "ingredients": [
+        "acorn"
+      ],
+      "expected": 8,
+      "source": "Zelda Wiki, Cooking in BotW (Selling): Sauteed Nuts from a single Acorn sell for 8",
+      "kind": "stated by wiki; shows the buyBase cap",
+      "computed": 8
+    },
+    {
+      "ingredients": [
+        "lynel-guts",
+        "lynel-guts",
+        "lynel-guts",
+        "lynel-guts",
+        "energetic-rhino-beetle"
+      ],
+      "expected": 2330,
+      "source": "https://gamertagmythras.com/blog/zelda-breath-of-the-wild/botw-rupee-farming-guide",
+      "kind": "computed by guide author from the wiki formula",
+      "computed": 2330
+    },
+    {
+      "ingredients": [
+        "molduga-guts",
+        "molduga-guts",
+        "molduga-guts",
+        "molduga-guts",
+        "energetic-rhino-beetle"
+      ],
+      "expected": 1320,
+      "source": "https://gamertagmythras.com/blog/zelda-breath-of-the-wild/botw-rupee-farming-guide",
+      "kind": "computed by guide author",
+      "computed": 1320
+    },
+    {
+      "ingredients": [
+        "hinox-guts",
+        "hinox-guts",
+        "hinox-guts",
+        "hinox-guts",
+        "energetic-rhino-beetle"
+      ],
+      "expected": 980,
+      "source": "https://gamertagmythras.com/blog/zelda-breath-of-the-wild/botw-rupee-farming-guide",
+      "kind": "computed by guide author",
+      "computed": 980
+    },
+    {
+      "ingredients": [
+        "ancient-core",
+        "ancient-core",
+        "ancient-core",
+        "ancient-core",
+        "energetic-rhino-beetle"
+      ],
+      "expected": 980,
+      "source": "https://gamertagmythras.com/blog/zelda-breath-of-the-wild/botw-rupee-farming-guide",
+      "kind": "computed by guide author",
+      "computed": 980
+    },
+    {
+      "ingredients": [
+        "lynel-guts",
+        "energetic-rhino-beetle"
+      ],
+      "expected": 420,
+      "source": "https://gamertagmythras.com/blog/zelda-breath-of-the-wild/botw-rupee-farming-guide",
+      "kind": "computed by guide author",
+      "computed": 420
+    },
+    {
+      "ingredients": [
+        "raw-gourmet-meat",
+        "raw-gourmet-meat",
+        "raw-gourmet-meat",
+        "raw-gourmet-meat",
+        "raw-gourmet-meat"
+      ],
+      "expected": 490,
+      "source": "https://gamertagmythras.com/blog/zelda-breath-of-the-wild/botw-rupee-farming-guide",
+      "kind": "computed by guide author",
+      "computed": 490
+    },
+    {
+      "ingredients": [
+        "big-hearty-truffle",
+        "big-hearty-truffle",
+        "big-hearty-truffle",
+        "big-hearty-truffle",
+        "big-hearty-truffle"
+      ],
+      "expected": 210,
+      "source": "https://gamertagmythras.com/blog/zelda-breath-of-the-wild/botw-rupee-farming-guide",
+      "kind": "computed by guide author",
+      "computed": 210
+    },
+    {
+      "ingredients": [
+        "lynel-guts",
+        "lynel-guts",
+        "lynel-guts",
+        "lynel-guts",
+        "hot-footed-frog"
+      ],
+      "expected": 2250,
+      "source": "https://gamertagmythras.com/blog/zelda-breath-of-the-wild/botw-rupee-farming-guide",
+      "kind": "computed by guide author",
+      "computed": 2250
+    },
+    {
+      "ingredients": [
+        "fairy"
+      ],
+      "result": "fairy-tonic",
+      "expected": 2,
+      "source": "decomp cookCalcItemPrice + Zelda Wiki",
+      "kind": "stated",
+      "computed": 2
+    },
+    {
+      "ingredients": [
+        "apple"
+      ],
+      "expected": null,
+      "source": "derived from decomp formula only",
+      "kind": "derived (not source-verified)",
+      "computed": 10
+    },
+    {
+      "ingredients": [
+        "hearty-durian",
+        "hearty-durian",
+        "hearty-durian",
+        "hearty-durian",
+        "hearty-durian"
+      ],
+      "expected": null,
+      "source": "derived from decomp formula only",
+      "kind": "derived (not source-verified)",
+      "computed": 210
+    },
+    {
+      "ingredients": [
+        "shard-of-dinraals-horn",
+        "raw-gourmet-meat"
+      ],
+      "expected": null,
+      "source": "derived; dragon part counts as 1 rupee",
+      "kind": "derived (not source-verified)",
+      "computed": 70
+    },
+    {
+      "ingredients": [
+        "silent-princess"
+      ],
+      "expected": null,
+      "source": "derived; 10*1.5=15 -> 20, cap 30",
+      "kind": "derived (not source-verified)",
+      "computed": 20
+    }
+  ]
+}

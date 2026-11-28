@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "description": "Editable preset cooking loadouts (dishes/elixirs to keep on hand) for the planned 'cooking plan' feature. Kinds are the Kind values of src/engine/types.ts.",
+    "accessed": "2026-11-28",
+    "shape": {
+      "preset": "{ id, name, stage, rationale, eatBeforeOnly?, targets: Target[] }",
+      "Target": "{ kind, count, minLevel?, minBonusHearts?, priority, basis, note?, skipIf?: Condition[] }",
+      "kind": "one of hearty | energizing | enduring | spicy | chilly | electro | fireproof | hasty | sneaky | mighty | tough | neutral (neutral = plain healing dish)",
+      "count": "how many cooked dishes/elixirs to keep in the inventory",
+      "minLevel": "timed effects only: potency level 1-3 (spicy, chilly, fireproof cap at 2; electro, hasty, sneaky, mighty, tough cap at 3)",
+      "minBonusHearts": "hearty only: minimum yellow hearts (data.ts `points` is bonus hearts for hearty ingredients)",
+      "priority": "1 = must have, 2 = recommended, 3 = nice to have",
+      "basis": "'sourced' when a cited source states the need; 'editorial' when the number is a default chosen for this app from the findings (all counts are editorial: no source gives per-stage counts)",
+      "Condition": "{ armor: armorPieceId[], atLeast: number, minTier?: number, reason } -- skip the target when the player owns at least `atLeast` of the listed pieces (at `minTier` stars or more). Armor piece ids match research/armor-upgrades.json, except warm-doublet and island-lobster-shirt (not upgradable, so absent there; same slug rule)."
+    },
+    "sources": [
+      { "id": "zw-added-effect", "url": "https://zeldawiki.wiki/wiki/Added_Effect", "license": "CC BY-SA", "use": "effect level caps and per-level strength; which armor gives which effect" },
+      { "id": "zw-temperature", "url": "https://zeldawiki.wiki/wiki/Temperature", "license": "CC BY-SA", "use": "cold below 0C (level 1) / -10C (level 2); heat above 40C / 50C" },
+      { "id": "zw-heat", "url": "https://zeldawiki.wiki/wiki/Heat", "license": "CC BY-SA", "use": "Gerudo Desert day heat; two levels above 122F" },
+      { "id": "zw-extremely-hot-zone", "url": "https://zeldawiki.wiki/wiki/Extremely_Hot_Zone", "license": "CC BY-SA", "use": "south/west desert needs heat resistance level 2" },
+      { "id": "zw-scorching-climate", "url": "https://zeldawiki.wiki/wiki/Scorching_Climate", "license": "CC BY-SA", "use": "Flame Guard 1 from Medingo Pool; level 2 past Abandoned North Mine / Bridge of Eldin" },
+      { "id": "zw-freezing-climate", "url": "https://zeldawiki.wiki/wiki/Freezing_Climate", "license": "CC BY-SA", "use": "cold areas incl. Mount Hylia, Hebra, Mount Lanayru, Gerudo Highlands, top of Akkala/Wasteland towers and Hyrule Castle" },
+      { "id": "zw-set-bonus", "url": "https://zeldawiki.wiki/wiki/Set_Bonus", "license": "CC BY-SA", "use": "Rubber (Unshockable), Snowquill (Unfreezable), Flamebreaker (Fireproof), Desert Voe (Shock Damage Resist), Gerudo (Heat-Resistant) bonuses" },
+      { "id": "zw-desert-voe-set", "url": "https://zeldawiki.wiki/wiki/Desert_Voe_Set", "license": "CC BY-SA", "use": "each piece low-level heat resistance, combined max mid-level" },
+      { "id": "zw-rubber-set", "url": "https://zeldawiki.wiki/wiki/Rubber_Set", "license": "CC BY-SA", "use": "each piece +1 shock resistance level" },
+      { "id": "zw-vah-naboris", "url": "https://zeldawiki.wiki/wiki/Divine_Beast_Vah_Naboris", "license": "CC BY-SA", "use": "Naboris electric attacks still deal 32 base damage with the Unshockable set bonus" },
+      { "id": "zw-trial-of-the-sword", "url": "https://zeldawiki.wiki/wiki/Sword_Monk%27s_Shrine", "license": "CC BY-SA", "use": "weapons, armor, materials AND food are stripped; hearts, stamina and temporary boosts carry in" },
+      { "id": "zw-eventide", "url": "https://zeldawiki.wiki/wiki/Stranded_on_Eventide", "license": "CC BY-SA", "use": "all items except key items are taken on Eventide Island" },
+      { "id": "zw-master-mode", "url": "https://zeldawiki.wiki/wiki/Master_Mode", "license": "CC BY-SA", "use": "enemies +1 tier and regenerate health" },
+      { "id": "gamerant-tier", "url": "https://gamerant.com/legend-of-zelda-breath-of-the-wild-food-cooking-tier-list/", "license": "all rights reserved (paraphrased)", "use": "opinion: Mighty/Hearty/Enduring A tier; Tough/Sneaky/Hasty B; elemental and Energizing C, replaced by armor" },
+      { "id": "gamefaqs-best-meals", "url": "https://gamefaqs.gamespot.com/boards/189707-the-legend-of-zelda-breath-of-the-wild/78677393", "license": "user posts (paraphrased)", "use": "opinion: hearty singles give full heals; 4-5 Mighty Bananas for max attack before bosses; speed elixirs" },
+      { "id": "gamefaqs-search-snippets", "url": "https://gamefaqs.gamespot.com/boards/189707-the-legend-of-zelda-breath-of-the-wild/75398728", "license": "user posts (seen only through web-search summaries; page blocked)", "use": "opinion: stockpile ~25 hearty dishes split with attack/defense food; cook hearty one at a time late game" },
+      { "id": "shacknews-tos", "url": "https://shacknews.com/article/125399/trial-of-the-sword-guide-the-legend-of-zelda-breath-of-the-wild", "license": "all rights reserved (paraphrased)", "use": "eat attack/defense meal and overheal before entering ToS; 15-20 hearts minimum, 25-30 ideal" },
+      { "id": "thonky-tos", "url": "https://www.thonky.com/zelda-breath-of-the-wild//trial-of-the-sword", "license": "all rights reserved (paraphrased)", "use": "cold room on Final Trials floor 13: cook spicy food at floor 12" },
+      { "id": "gamerguides-mm", "url": "https://www.gamerguides.com/the-legend-of-zelda-breath-of-the-wild/guide/the-master-trials-dlc-1/tips", "license": "all rights reserved (paraphrased)", "use": "Master Mode: hearty durians, 4 Mighty Bananas for level 3 attack, 30-minute buffed meal before ToS" },
+      { "id": "rpgsite-mm", "url": "https://rpgsite.net/feature/5750-zelda-breath-of-the-wild-guide-master-mode-changes-tips-and-tricks", "license": "all rights reserved (paraphrased)", "use": "Master Mode needs many more healing items" },
+      { "id": "thegamer-recipes", "url": "https://www.thegamer.com/breath-of-the-wild-best-recipe-guide/", "license": "all rights reserved (paraphrased)", "use": "Flamebreaker armor replaces fireproof elixirs; electro for Gerudo region" },
+      { "id": "thunderblight-search", "url": "https://gamewith.net/zelda-botw/article/show/35995", "license": "all rights reserved (seen via web-search summary)", "use": "level 3 shock resistance (or Rubber set) nullifies Thunderblight's shock damage; Prima says not required" }
+    ],
+    "caveats": [
+      "No source gives per-stage dish counts; every count below is an editorial default meant to be edited by the user.",
+      "Whether food levels add to armor levels is unverified. Zelda Wiki explicitly says only that the Gerudo Heat-Resistant and Desert Voe Shock Damage Resist set bonuses stack with level-1 food. The skipIf conditions therefore only skip when the armor alone reaches the needed level.",
+      "Per-piece levels: Desert Voe and Rubber are stated as +1 level per piece. Snowquill and Flamebreaker per-piece levels are assumed by analogy (unverified); the Snowquill set page claims 'level 3' cold resistance although the effect caps at 2."
+    ]
+  },
+  "armorCoverage": {
+    "spicy": { "maxLevel": 2, "pieces": ["snowquill-headdress", "snowquill-tunic", "snowquill-trousers", "warm-doublet", "ruby-circlet", "vah-medoh-divine-helm"], "note": "Snowquill: per-piece level assumed 1 (unverified). Warm Doublet, Ruby Circlet, Vah Medoh Divine Helm levels unverified." },
+    "chilly": { "maxLevel": 2, "pieces": ["desert-voe-headband", "desert-voe-spaulder", "desert-voe-trousers", "sapphire-circlet", "island-lobster-shirt"], "note": "Desert Voe: each piece +1, two pieces reach the cap (Zelda Wiki). Gerudo set gives a level-1 'Heat-Resistant' bonus that stacks with level-1 food." },
+    "fireproof": { "maxLevel": 2, "pieces": ["flamebreaker-helm", "flamebreaker-armor", "flamebreaker-boots", "vah-rudania-divine-helm"], "note": "Flamebreaker per-piece level assumed 1 (unverified). Flame Guard does not protect from fire itself; the Flamebreaker 2-star set bonus does." },
+    "electro": { "maxLevel": 3, "pieces": ["rubber-helm", "rubber-armor", "rubber-tights", "topaz-earrings", "vah-naboris-divine-helm"], "note": "Rubber: +1 per piece, full set = level 3 (100% electric damage reduction). Desert Voe 2-star set bonus = level-2 shock resistance. Naboris's own electric attacks ignore the Unshockable bonus." },
+    "sneaky": { "maxLevel": 3, "pieces": ["stealth-mask", "stealth-chest-guard", "stealth-tights", "sheiks-mask"], "note": "Armor never makes sneaky food pointless in sources; listed for reference only." },
+    "mighty": { "maxLevel": 3, "pieces": ["barbarian-helm", "barbarian-armor", "barbarian-leg-wraps", "fierce-deity-mask", "fierce-deity-armor", "fierce-deity-boots"], "note": "Reference only; no skip rule (stacking with food unverified)." }
+  },
+  "presets": [
+    {
+      "id": "early-game",
+      "name": "Early game",
+      "stage": "Great Plateau to first Divine Beast; few heart containers, no environment armor yet",
+      "rationale": "Healing and the climate you are about to enter matter most. Single hearty ingredients are the most efficient full heals. Spicy food is needed straight away for Mount Hylia on the Great Plateau; chilly and fireproof only before you head for Gerudo or Eldin.",
+      "targets": [
+        { "kind": "hearty", "count": 5, "minBonusHearts": 3, "priority": 1, "basis": "editorial", "note": "Cook hearty ingredients one at a time (full heal + bonus hearts), per GameFAQs posters." },
+        { "kind": "neutral", "count": 5, "priority": 2, "basis": "editorial", "note": "Plain meat/fish/fruit dishes for top-ups; Gamerant ranks basic healing B tier." },
+        { "kind": "spicy", "count": 2, "minLevel": 1, "priority": 1, "basis": "sourced", "note": "Level 1 below 0C, level 2 below -10C (Zelda Wiki Temperature).", "skipIf": [{ "armor": ["snowquill-headdress", "snowquill-tunic", "snowquill-trousers"], "atLeast": 1, "reason": "Snowquill gives cold resistance" }, { "armor": ["warm-doublet"], "atLeast": 1, "reason": "Warm Doublet gives cold resistance (level unverified)" }] },
+        { "kind": "energizing", "count": 2, "priority": 2, "basis": "editorial", "note": "Stamina refill for climbs and escapes while the wheel is small." },
+        { "kind": "chilly", "count": 2, "minLevel": 1, "priority": 2, "basis": "sourced", "note": "Gerudo Desert by day; south/west desert needs level 2.", "skipIf": [{ "armor": ["desert-voe-headband", "desert-voe-spaulder", "desert-voe-trousers"], "atLeast": 1, "reason": "One Desert Voe piece covers level 1" }] },
+        { "kind": "fireproof", "count": 2, "minLevel": 1, "priority": 2, "basis": "sourced", "note": "Death Mountain from Medingo Pool; Fireproof Lizard elixirs give level 1, Smotherwing Butterfly level 2 (guides).", "skipIf": [{ "armor": ["flamebreaker-helm", "flamebreaker-armor", "flamebreaker-boots"], "atLeast": 1, "reason": "Flamebreaker gives Flame Guard" }] },
+        { "kind": "sneaky", "count": 1, "minLevel": 1, "priority": 3, "basis": "sourced", "note": "Taming horses, hunting, catching fairies (Zelda Wiki Sneaky Elixir via search)." },
+        { "kind": "hasty", "count": 1, "minLevel": 1, "priority": 3, "basis": "editorial", "note": "Travel; a GameFAQs poster recommends carrying speed elixirs." },
+        { "kind": "mighty", "count": 1, "minLevel": 2, "priority": 3, "basis": "editorial", "note": "For a tough enemy or a Blight." },
+        { "kind": "tough", "count": 1, "minLevel": 2, "priority": 3, "basis": "editorial" }
+      ]
+    },
+    {
+      "id": "mid-game",
+      "name": "Mid game (Divine Beasts)",
+      "stage": "Doing the Divine Beasts; buying or finding environment armor",
+      "rationale": "Each Divine Beast region has a climate (Eldin needs Flame Guard 2 past the Bridge of Eldin; south/west desert needs heat level 2; Hebra summits need cold level 2) and Thunderblight/Naboris reward level 3 shock resistance. Mighty level 3 (4 Mighty Bananas) becomes the standard boss buff. Elemental targets drop out as soon as the matching armor is owned.",
+      "targets": [
+        { "kind": "hearty", "count": 6, "minBonusHearts": 4, "priority": 1, "basis": "editorial" },
+        { "kind": "mighty", "count": 3, "minLevel": 3, "priority": 1, "basis": "sourced", "note": "Four Mighty Bananas reach level 3 (+50% attack) per GameFAQs, Gamerant and Gamer Guides." },
+        { "kind": "tough", "count": 2, "minLevel": 2, "priority": 2, "basis": "editorial" },
+        { "kind": "enduring", "count": 2, "priority": 2, "basis": "editorial", "note": "Gamerant prefers Enduring over Energizing." },
+        { "kind": "energizing", "count": 1, "priority": 3, "basis": "editorial" },
+        { "kind": "fireproof", "count": 2, "minLevel": 2, "priority": 2, "basis": "sourced", "note": "Level 2 needed past the Abandoned North Mine / Bridge of Eldin (Zelda Wiki).", "skipIf": [{ "armor": ["flamebreaker-helm", "flamebreaker-armor", "flamebreaker-boots"], "atLeast": 2, "reason": "Two Flamebreaker pieces (assumed level 2)" }] },
+        { "kind": "chilly", "count": 2, "minLevel": 2, "priority": 2, "basis": "sourced", "note": "Extremely Hot Zones in the south/west desert need level 2.", "skipIf": [{ "armor": ["desert-voe-headband", "desert-voe-spaulder", "desert-voe-trousers"], "atLeast": 2, "reason": "Two Desert Voe pieces reach the level-2 cap" }] },
+        { "kind": "spicy", "count": 2, "minLevel": 2, "priority": 2, "basis": "sourced", "note": "Below -10C (Hebra, Mount Lanayru, Gerudo Highlands peaks).", "skipIf": [{ "armor": ["snowquill-headdress", "snowquill-tunic", "snowquill-trousers"], "atLeast": 2, "reason": "Two Snowquill pieces (assumed level 2)" }] },
+        { "kind": "electro", "count": 2, "minLevel": 3, "priority": 2, "basis": "sourced", "note": "Level 3 nullifies Thunderblight's shock damage (GameWith, Zelda Dungeon via search); Prima calls it optional. Naboris's own attacks still hurt.", "skipIf": [{ "armor": ["rubber-helm", "rubber-armor", "rubber-tights"], "atLeast": 3, "reason": "Full Rubber set = level 3" }] },
+        { "kind": "sneaky", "count": 1, "minLevel": 2, "priority": 3, "basis": "editorial" },
+        { "kind": "hasty", "count": 1, "minLevel": 2, "priority": 3, "basis": "editorial" }
+      ]
+    },
+    {
+      "id": "hyrule-castle",
+      "name": "Hyrule Castle and Calamity Ganon",
+      "stage": "Final dungeon; Guardians, Lynels, then Calamity Ganon",
+      "rationale": "Damage and survivability dominate: a deep stack of hearty full heals plus level-3 attack and defense, eaten before the Sanctum. The upper castle is a Freezing Climate, so carry a little cold resistance unless you wear cold-resistant armor.",
+      "targets": [
+        { "kind": "hearty", "count": 8, "minBonusHearts": 5, "priority": 1, "basis": "editorial", "note": "GameFAQs posters describe stockpiles of ~25 hearty dishes mixed with attack/defense food for hard fights." },
+        { "kind": "mighty", "count": 3, "minLevel": 3, "priority": 1, "basis": "sourced", "note": "Eat attack food before entering the Sanctum (CyberPost via search summary; page blocked)." },
+        { "kind": "tough", "count": 3, "minLevel": 3, "priority": 1, "basis": "editorial" },
+        { "kind": "enduring", "count": 1, "priority": 3, "basis": "editorial" },
+        { "kind": "spicy", "count": 1, "minLevel": 1, "priority": 3, "basis": "sourced", "note": "Top of Hyrule Castle is a Freezing Climate (Zelda Wiki).", "skipIf": [{ "armor": ["snowquill-headdress", "snowquill-tunic", "snowquill-trousers", "warm-doublet"], "atLeast": 1, "reason": "Cold-resistant armor owned" }] }
+      ]
+    },
+    {
+      "id": "endgame-master-mode",
+      "name": "Endgame: Lynels, Master Mode, Divine Beast rematches",
+      "stage": "Most hearts/stamina unlocked, environment armor owned; hunting Lynels or playing Master Mode",
+      "rationale": "Master Mode raises enemies a tier and lets them regenerate, so healing volume and long level-3 attack/defense buffs (dragon horn or star fragment for 30 minutes) carry the run. Elemental food is mostly obsolete once armor is owned; Gamerant ranks it C tier for that reason.",
+      "targets": [
+        { "kind": "hearty", "count": 10, "minBonusHearts": 5, "priority": 1, "basis": "editorial", "note": "Master Mode guides stress far more healing items (RPG Site)." },
+        { "kind": "mighty", "count": 5, "minLevel": 3, "priority": 1, "basis": "editorial", "note": "Prefer 30-minute versions (dragon horn shard / critical cook)." },
+        { "kind": "tough", "count": 5, "minLevel": 3, "priority": 1, "basis": "editorial" },
+        { "kind": "enduring", "count": 2, "priority": 2, "basis": "editorial" },
+        { "kind": "hasty", "count": 1, "minLevel": 3, "priority": 3, "basis": "editorial" },
+        { "kind": "sneaky", "count": 1, "minLevel": 3, "priority": 3, "basis": "editorial", "note": "Sneak strikes / avoiding fights; no source ties it to Lynels." },
+        { "kind": "electro", "count": 1, "minLevel": 3, "priority": 3, "basis": "editorial", "note": "Electric Lynels / Thunderblight rematch.", "skipIf": [{ "armor": ["rubber-helm", "rubber-armor", "rubber-tights"], "atLeast": 3, "reason": "Full Rubber set = level 3" }] }
+      ]
+    },
+    {
+      "id": "trial-of-the-sword",
+      "name": "Trial of the Sword / Eventide (eat before entering)",
+      "stage": "Master Trials DLC or Stranded on Eventide",
+      "eatBeforeOnly": true,
+      "rationale": "Food, materials and armor are taken away at the start (Zelda Wiki); only current hearts, stamina and running buffs carry in. So the 'loadout' is what you eat right before entering: one maximum hearty dish (yellow hearts), one maximum enduring dish, and one long level-3 buff. Inside, cook what you find; on Final Trials floor 12 cook spicy food for the cold floor 13.",
+      "targets": [
+        { "kind": "hearty", "count": 1, "minBonusHearts": 20, "priority": 1, "basis": "sourced", "note": "Shacknews: overheal before entering; 25-30 hearts ideal. Five Big Hearty Radishes give +25 (Explopyro guide via search)." },
+        { "kind": "enduring", "count": 1, "priority": 2, "basis": "editorial", "note": "Extra stamina also carries in." },
+        { "kind": "tough", "count": 1, "minLevel": 3, "priority": 1, "basis": "sourced", "note": "Shacknews: eat a defense or attack meal before entering; Gamer Guides: a 30-minute buffed meal. Pick tough OR mighty: a new timed food effect is commonly said to replace the active one (not verified in the sources used here)." },
+        { "kind": "mighty", "count": 1, "minLevel": 3, "priority": 2, "basis": "sourced", "note": "Alternative to tough (guides advise attack for Master Mode where enemies take long to kill)." }
+      ]
+    }
+  ]
+}
