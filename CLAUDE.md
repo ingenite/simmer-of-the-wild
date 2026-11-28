@@ -31,11 +31,12 @@ There is no linter or formatter configured.
   2. `forEachCombination()` enumerates every multiset of 1–5 ingredients from each pool.
   3. `scoreMeal()` scores each dish. It keeps the top 3 distinct score tiers, breaks ties by `rarity` (the sum of used/owned, so recipes that use less of your stash win), and returns 3 results.
   The Meals/Elixirs/Both `mode` is enforced twice: in candidate selection, and again on the cooked dish through `matchesMode()`. Keep both. A broken Meals/Elixirs toggle was the main bug in the original site.
-- `worker.ts`: runs `optimize()` in a Web Worker.
+  `suggest()` runs `optimize()` once per effect (`KINDS` in `types.ts`) and returns each effect's top result, for the "All effects" overview.
+- `worker.ts`: runs `optimize()` or `suggest()` (the job's `task`) in a Web Worker.
 
 **UI (`src/`)**
 
 - `App.tsx` owns all state: `settings`, `inventory` and `theme`, each persisted with `usePersistentState` (localStorage keys prefixed `hyrule-kitchen:`, with validators that fall back to defaults when saved data is bad). The inventory view choice is persisted inside `Inventory.tsx`.
-- `hooks/useOptimizer.ts` re-runs the worker, debounced, whenever the owned inventory or settings change. There is no Cook button. A newer request always wins: an in-flight job is terminated and its stale result is ignored, matched by job id.
-- `components/`: `Controls.tsx` holds shared Segmented, Switch and Stepper controls; Segmented is a proper radiogroup with arrow-key support. `Results.tsx` renders recipe cards, `Inventory.tsx` the ingredient tiles, and `Icons.tsx` the effect icons (lucide) plus custom quarter-heart and fifth-wheel SVGs.
+- `hooks/useOptimizer.ts` (one instance, and worker, per task; App only enables the one whose results view is showing) re-runs the worker, debounced, whenever the owned inventory or settings change. There is no Cook button. A newer request always wins: an in-flight job is terminated and its stale result is ignored, matched by job id.
+- `components/`: `Controls.tsx` holds shared Segmented, Switch and Stepper controls; Segmented is a proper radiogroup with arrow-key support. `Results.tsx` renders recipe cards, `Suggestions.tsx` the per-effect overview (click a row to open that effect), `Inventory.tsx` the ingredient tiles, and `Icons.tsx` the effect icons (lucide) plus custom quarter-heart and fifth-wheel SVGs.
 - `styles.css` is a single stylesheet using CSS variables on `:root`. Dark mode is defined twice: under `prefers-color-scheme` (skipped when the theme is forced to light) and under `:root[data-theme='dark']`. Each effect has a `--k-<kind>` color token.

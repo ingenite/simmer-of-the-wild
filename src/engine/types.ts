@@ -13,6 +13,9 @@ export type Kind =
   | 'mighty'
   | 'tough';
 
+/** Every effect, in the order the UI lists them. */
+export const KINDS: Kind[] = ['neutral', 'hearty', 'energizing', 'enduring', 'spicy', 'chilly', 'electro', 'fireproof', 'hasty', 'sneaky', 'mighty', 'tough'];
+
 /** Effects that grant a timed buff (and therefore have a duration). */
 export const TIMED_KINDS = [
   'spicy',

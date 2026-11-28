@@ -6,19 +6,19 @@ import type { Recipe, Settings } from '../engine/types';
 import type { OptimizerState } from '../hooks/useOptimizer';
 import { HeartRow, KIND_META, KindIcon, WheelRow } from './Icons';
 
-const fmtHearts = (q: number) => {
+export const fmtHearts = (q: number) => {
   const whole = Math.floor(q / 4);
   const frac = ['', '¼', '½', '¾'][q % 4];
   return whole === 0 && frac ? frac : `${whole}${frac}`;
 };
 
-const fmtWheels = (f: number) => {
+export const fmtWheels = (f: number) => {
   const whole = Math.floor(f / 5);
   const frac = ['', '⅕', '⅖', '⅗', '⅘'][f % 5];
   return whole === 0 && frac ? `${frac} wheel` : `${whole}${frac} wheel${whole > 1 || (whole === 1 && frac) ? 's' : ''}`;
 };
 
-const fmtDuration = (s: number) => {
+export const fmtDuration = (s: number) => {
   const t = Math.min(s, 1800);
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 };

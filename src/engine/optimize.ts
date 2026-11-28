@@ -1,7 +1,7 @@
 import { cook, type Dish, type Meal } from './cook';
 import { BY_ID, INGREDIENTS } from './data';
 import type { Algo, Ingredient, Inventory, Kind, Mode, Recipe, Settings } from './types';
-import { isTimed } from './types';
+import { isTimed, KINDS } from './types';
 
 export const GAME_MAX_HEARTS = 30;
 const MAX_DURATION = 1800;
@@ -312,6 +312,30 @@ export function optimize(inv: Inventory, s: Settings): Outcome {
   }
 
   return { results, count, ms: performance.now() - t0 };
+}
+
+export interface Suggestion {
+  kind: Kind;
+  /** The top recipe for this effect, or null when nothing can be cooked for it. */
+  result: Result | null;
+}
+
+export interface SuggestOutcome {
+  suggestions: Suggestion[];
+  count: number;
+  ms: number;
+}
+
+/** The best recipe for every effect, so the user can see what their stash is good for at a glance. */
+export function suggest(inv: Inventory, s: Settings): SuggestOutcome {
+  const t0 = performance.now();
+  let count = 0;
+  const suggestions = KINDS.map((kind) => {
+    const outcome = optimize(inv, { ...s, kind });
+    count += outcome.count;
+    return { kind, result: outcome.results[0] ?? null };
+  });
+  return { suggestions, count, ms: performance.now() - t0 };
 }
 
 export const sortRecipe = (r: Recipe) =>

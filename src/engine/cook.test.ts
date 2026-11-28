@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cook } from './cook';
 import { BY_ID, GAME_ORDER, INGREDIENTS } from './data';
-import { candidates, forEachCombination, optimize } from './optimize';
-import type { Recipe, Settings } from './types';
+import { candidates, forEachCombination, optimize, suggest } from './optimize';
+import { isTimed, KINDS, type Recipe, type Settings } from './types';
 
 const r = (...names: string[]): Recipe => {
   const out: Recipe = {};
@@ -167,5 +167,40 @@ describe('optimize', () => {
   it('finds a max-level mighty meal', () => {
     const best = optimize(inv, { ...base, mode: 'meals' }).results[0];
     expect(best.dish.meal.effect?.potency).toBe(3);
+  });
+});
+
+describe('suggest', () => {
+  const inv = {
+    'hearty-radish': 3,
+    'mighty-bananas': 4,
+    'spicy-pepper': 5,
+    'hot-footed-frog': 2,
+    'bokoblin-horn': 3,
+    'apple': 5,
+  };
+  const s: Settings = { kind: 'neutral', mode: 'both', useSpecial: false, algo: 'balanced', maxHearts: 10, maxStamina: 10 };
+
+  it('returns the top optimize() result for every effect', () => {
+    const { suggestions } = suggest(inv, s);
+    expect(suggestions.map((x) => x.kind)).toEqual(KINDS);
+    for (const { kind, result } of suggestions) {
+      expect(result).toEqual(optimize(inv, { ...s, kind }).results[0] ?? null);
+      if (result && isTimed(kind)) expect(result.dish.meal.effect?.kind).toBe(kind);
+    }
+    const byKind = Object.fromEntries(suggestions.map((x) => [x.kind, x.result]));
+    expect(byKind.mighty).not.toBeNull();
+    expect(byKind.hasty).not.toBeNull();
+    expect(byKind.electro).toBeNull();
+  });
+
+  it('honors the Meals/Elixirs mode for every effect', () => {
+    for (const { result } of suggest(inv, { ...s, mode: 'meals' }).suggestions) {
+      if (result) expect(result.dish.type).toBe('meal');
+    }
+    const elixirs = suggest(inv, { ...s, mode: 'elixirs' }).suggestions;
+    for (const { result } of elixirs) if (result) expect(result.dish.type).not.toBe('meal');
+    expect(elixirs.find((x) => x.kind === 'hasty')?.result).not.toBeNull();
+    expect(elixirs.find((x) => x.kind === 'mighty')?.result).toBeNull();
   });
 });

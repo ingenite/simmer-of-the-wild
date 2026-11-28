@@ -4,13 +4,12 @@ import { Segmented, Stepper, Switch } from './components/Controls';
 import { HeartRow, KIND_META, KindIcon, WheelRow } from './components/Icons';
 import { Inventory } from './components/Inventory';
 import { Results } from './components/Results';
+import { Suggestions } from './components/Suggestions';
 import { BY_ID } from './engine/data';
 import type { Algo, Inventory as Inv, Kind, Mode, Recipe, Settings } from './engine/types';
-import { isTimed } from './engine/types';
+import { isTimed, KINDS } from './engine/types';
 import { usePersistentState } from './hooks/usePersistentState';
 import { useOptimizer } from './hooks/useOptimizer';
-
-const KINDS: Kind[] = ['neutral', 'hearty', 'energizing', 'enduring', 'spicy', 'chilly', 'electro', 'fireproof', 'hasty', 'sneaky', 'mighty', 'tough'];
 
 const DEFAULT_SETTINGS: Settings = {
   kind: 'neutral',
@@ -34,11 +33,16 @@ const isInventory = (v: unknown): v is Inv =>
   !!v && typeof v === 'object' && Object.values(v).every((n) => Number.isInteger(n) && n >= 0);
 
 type Theme = 'system' | 'light' | 'dark';
+/** `effect`: top recipes for the selected effect. `all`: the best recipe for every effect. */
+type ResultsView = 'effect' | 'all';
+
+const isResultsView = (v: unknown): v is ResultsView => v === 'effect' || v === 'all';
 
 export default function App() {
   const [settings, setSettings] = usePersistentState<Settings>('settings', DEFAULT_SETTINGS, isSettings);
   const [inventory, setInventory] = usePersistentState<Inv>('inventory', {}, isInventory);
   const [theme, setTheme] = usePersistentState<Theme>('theme', 'system');
+  const [view, setView] = usePersistentState<ResultsView>('results-view', 'effect', isResultsView);
   const [undo, setUndo] = useState<{ before: Inv; label: string } | null>(null);
 
   useEffect(() => {
@@ -68,7 +72,19 @@ export default function App() {
   // Only owned ingredients matter to the optimizer; a stable object avoids needless re-runs.
   const owned = useMemo(() => Object.fromEntries(Object.entries(inventory).filter(([id, n]) => n > 0 && BY_ID[id])), [inventory]);
   const hasInventory = Object.keys(owned).length > 0;
-  const state = useOptimizer(owned, settings, hasInventory);
+  const state = useOptimizer('optimize', owned, settings, hasInventory && view === 'effect');
+  // The selected effect doesn't change the per-effect overview, so it doesn't trigger a re-run.
+  const { mode, useSpecial, algo, maxHearts, maxStamina } = settings;
+  const overviewSettings = useMemo<Settings>(
+    () => ({ kind: 'neutral', mode, useSpecial, algo, maxHearts, maxStamina }),
+    [mode, useSpecial, algo, maxHearts, maxStamina],
+  );
+  const overview = useOptimizer('suggest', owned, overviewSettings, hasInventory && view === 'all');
+
+  const openEffect = (k: Kind) => {
+    update('kind', k);
+    setView('effect');
+  };
 
   const cooked = (recipe: Recipe) => {
     const before = inventory;
@@ -120,7 +136,7 @@ export default function App() {
                   aria-checked={settings.kind === k}
                   className="effect"
                   style={{ '--tone': `var(--k-${k})` } as React.CSSProperties}
-                  onClick={() => update('kind', k)}
+                  onClick={() => openEffect(k)}
                   title={KIND_META[k].hint}
                 >
                   <KindIcon kind={k} size={20} />
@@ -146,7 +162,7 @@ export default function App() {
               />
             </div>
 
-            {isTimed(settings.kind) && (
+            {(isTimed(settings.kind) || view === 'all') && (
               <div className="field">
                 <span className="field-label">Optimize for</span>
                 <Segmented<Algo>
@@ -188,10 +204,25 @@ export default function App() {
           </section>
 
           <section className="panel results-panel" aria-labelledby="results-title">
-            <h2 className="panel-title" id="results-title">
-              Best recipes
-            </h2>
-            <Results state={state} settings={settings} hasInventory={hasInventory} onCook={cooked} />
+            <div className="results-head">
+              <h2 className="panel-title" id="results-title">
+                {view === 'all' ? 'Best per effect' : 'Best recipes'}
+              </h2>
+              <Segmented<ResultsView>
+                label="Show"
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: 'effect', label: KIND_META[settings.kind].label, title: 'Top 3 recipes for the selected effect' },
+                  { value: 'all', label: 'All effects', title: 'The best recipe for every effect' },
+                ]}
+              />
+            </div>
+            {view === 'all' ? (
+              <Suggestions state={overview} settings={settings} hasInventory={hasInventory} onOpen={openEffect} onCook={cooked} />
+            ) : (
+              <Results state={state} settings={settings} hasInventory={hasInventory} onCook={cooked} />
+            )}
           </section>
         </aside>
 
