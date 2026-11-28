@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cook } from './cook';
-import { BY_ID, INGREDIENTS } from './data';
+import { BY_ID, GAME_ORDER, INGREDIENTS } from './data';
 import { candidates, forEachCombination, optimize } from './optimize';
 import type { Recipe, Settings } from './types';
 
@@ -113,6 +113,13 @@ describe('cook', () => {
     expect(meal(['Swift Carrot', 'Hearty Radish', 'Star Fragment']).meal.hearts).toEqual({ type: 'restores', quarters: 36 });
     expect(meal(['Chillshroom', 'Star Fragment', 'Star Fragment']).meal.effect?.duration).toBe(210);
     expect(meal(['Raw Gourmet Meat', 'Star Fragment']).meal.hearts).toEqual({ type: 'restores', quarters: 36 });
+  });
+});
+
+describe('data', () => {
+  it('game sort order lists every ingredient exactly once', () => {
+    expect(GAME_ORDER.length).toBe(INGREDIENTS.length);
+    expect(new Set(GAME_ORDER.map((i) => i.id)).size).toBe(INGREDIENTS.length);
   });
 });
 

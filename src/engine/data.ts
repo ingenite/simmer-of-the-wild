@@ -277,7 +277,43 @@ export const INGREDIENTS: Ingredient[] = defs.map((d, rank) => ({
 
 export const BY_ID: Record<string, Ingredient> = Object.fromEntries(INGREDIENTS.map((i) => [i.id, i]));
 
-export const GROUPS: { id: Group; label: string; description?: string }[] = [
+/** The order the in-game "Sort" button arranges materials (Breath of the Wild). */
+const GAME_ORDER_NAMES = [
+  'Hearty Durian', 'Palm Fruit', 'Apple', 'Wildberry', 'Hydromelon', 'Spicy Pepper', 'Voltfruit',
+  'Fleet-Lotus Seeds', 'Mighty Bananas', 'Big Hearty Truffle', 'Hearty Truffle', 'Hylian Shroom',
+  'Endura Shroom', 'Stamella Shroom', 'Chillshroom', 'Sunshroom', 'Zapshroom', 'Rushroom', 'Razorshroom',
+  'Ironshroom', 'Silent Shroom', 'Big Hearty Radish', 'Hearty Radish', 'Endura Carrot', 'Hyrule Herb',
+  'Swift Carrot', 'Fortified Pumpkin', 'Cool Safflina', 'Warm Safflina', 'Electric Safflina', 'Swift Violet',
+  'Mighty Thistle', 'Armoranth', 'Blue Nightshade', 'Silent Princess', 'Raw Gourmet Meat', 'Raw Whole Bird',
+  'Raw Prime Meat', 'Raw Bird Thigh', 'Raw Meat', 'Raw Bird Drumstick', 'Courser Bee Honey', 'Hylian Rice',
+  'Acorn', 'Chickaloo Tree Nut', 'Bird Egg', 'Tabantha Wheat', 'Fresh Milk', 'Cane Sugar', 'Goat Butter',
+  'Goron Spice', 'Rock Salt', 'Star Fragment',
+  "Dinraal's Scale", "Naydra's Scale", "Farosh's Scale", "Dinraal's Claw", "Naydra's Claw", "Farosh's Claw",
+  "Shard of Dinraal's Fang", "Shard of Naydra's Fang", "Shard of Farosh's Fang",
+  "Shard of Dinraal's Horn", "Shard of Naydra's Horn", "Shard of Farosh's Horn",
+  'Hearty Salmon', 'Hearty Bass', 'Hyrule Bass', 'Staminoka Bass', 'Chillfin Trout', 'Sizzlefin Trout',
+  'Voltfin Trout', 'Stealthfin Trout', 'Mighty Carp', 'Armored Carp', 'Sanke Carp', 'Mighty Porgy',
+  'Armored Porgy', 'Sneaky River Snail', 'Hearty Blueshell Snail', 'Razorclaw Crab', 'Ironshell Crab',
+  'Bright-Eyed Crab', 'Fairy', 'Winterwing Butterfly', 'Summerwing Butterfly', 'Thunderwing Butterfly',
+  'Smotherwing Butterfly', 'Cold Darner', 'Warm Darner', 'Electric Darner', 'Restless Cricket',
+  'Bladed Rhino Beetle', 'Rugged Rhino Beetle', 'Energetic Rhino Beetle', 'Sunset Firefly', 'Hot-Footed Frog',
+  'Tireless Frog', 'Hightail Lizard', 'Hearty Lizard', 'Fireproof Lizard',
+  'Bokoblin Horn', 'Bokoblin Fang', 'Bokoblin Guts', 'Moblin Horn', 'Moblin Fang', 'Moblin Guts',
+  'Lizalfos Horn', 'Lizalfos Talon', 'Lizalfos Tail', 'Icy Lizalfos Tail', 'Red Lizalfos Tail',
+  'Yellow Lizalfos Tail', 'Lynel Horn', 'Lynel Hoof', 'Lynel Guts', 'Chuchu Jelly', 'White Chuchu Jelly',
+  'Red Chuchu Jelly', 'Yellow Chuchu Jelly', 'Keese Wing', 'Ice Keese Wing', 'Fire Keese Wing',
+  'Electric Keese Wing', 'Keese Eyeball', 'Octorok Tentacle', 'Octorok Eyeball', 'Octo Balloon',
+  'Molduga Fin', 'Molduga Guts', 'Hinox Toenail', 'Hinox Tooth', 'Hinox Guts', 'Ancient Screw',
+  'Ancient Spring', 'Ancient Gear', 'Ancient Shaft', 'Ancient Core', 'Giant Ancient Core',
+];
+
+export const GAME_ORDER: Ingredient[] = GAME_ORDER_NAMES.map((name) => {
+  const ing = BY_ID[slug(name)];
+  if (!ing) throw new Error(`GAME_ORDER: unknown ingredient ${name}`);
+  return ing;
+});
+
+export const GROUPS:{ id: Group; label: string; description?: string }[] = [
   { id: 'none', label: 'No effect', description: 'Hearts & filler' },
   { id: 'hearty', label: 'Hearty', description: 'Bonus hearts' },
   { id: 'energizing', label: 'Energizing', description: 'Restore stamina' },

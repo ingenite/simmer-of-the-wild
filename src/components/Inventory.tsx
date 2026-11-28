@@ -1,9 +1,14 @@
 import { Minus, Plus, Search, Trash2, X } from 'lucide-react';
 import { memo, useMemo, useState } from 'react';
-import { GROUPS, INGREDIENTS } from '../engine/data';
+import { GAME_ORDER, GROUPS, INGREDIENTS } from '../engine/data';
 import type { Group, Ingredient, Inventory as Inv, Kind } from '../engine/types';
 import { isTimed } from '../engine/types';
-import { Switch } from './Controls';
+import { usePersistentState } from '../hooks/usePersistentState';
+import { Segmented, Switch } from './Controls';
+import { KIND_META } from './Icons';
+
+type View = 'game' | 'effect';
+const isView = (v: unknown): v is View => v === 'game' || v === 'effect';
 
 const MAX = 999;
 
@@ -48,17 +53,19 @@ const Tile = memo(function Tile({
   ing,
   count,
   highlight,
+  hint,
   onSet,
 }: {
   ing: Ingredient;
   count: number;
   highlight: boolean;
+  hint: string;
   onSet: (id: string, n: number) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const set = (n: number) => onSet(ing.id, Math.max(0, Math.min(MAX, Math.floor(n) || 0)));
   return (
-    <li className={`tile${count > 0 ? ' has' : ''}${highlight ? ' hl' : ''}`}>
+    <li className={`tile${count > 0 ? ' has' : ''}${highlight ? ' hl' : ''}`} title={highlight ? `Useful for ${hint}` : undefined}>
       <button type="button" className="tile-main" onClick={() => set(count + 1)} title={`Add one ${ing.name}`}>
         <span className="emoji" aria-hidden>
           {ing.emoji}
@@ -114,22 +121,33 @@ export function Inventory({
 }) {
   const [query, setQuery] = useState('');
   const [ownedOnly, setOwnedOnly] = useState(false);
+  const [view, setView] = usePersistentState<View>('inventory-view', 'game', isView);
 
   const total = useMemo(() => Object.values(inventory).reduce((a, b) => a + b, 0), [inventory]);
   const kinds = Object.values(inventory).filter((n) => n > 0).length;
 
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const keep = (ing: Ingredient) =>
+      (!q || ing.name.toLowerCase().includes(q)) && (!ownedOnly || inventory[ing.id] > 0);
+    if (view === 'game') {
+      const items = GAME_ORDER.filter(keep);
+      return items.length ? [{ id: 'all', label: '', description: undefined, items }] : [];
+    }
     const byGroup = new Map<Group, Ingredient[]>();
-    for (const ing of INGREDIENTS) {
-      if (q && !ing.name.toLowerCase().includes(q)) continue;
-      if (ownedOnly && !(inventory[ing.id] > 0)) continue;
+    for (const ing of INGREDIENTS.filter(keep)) {
       const list = byGroup.get(ing.group) ?? [];
       list.push(ing);
       byGroup.set(ing.group, list);
     }
     return GROUPS.filter((g) => byGroup.has(g.id)).map((g) => ({ ...g, items: byGroup.get(g.id)! }));
-  }, [query, ownedOnly, inventory]);
+  }, [query, ownedOnly, inventory, view]);
+
+  const legend = isTimed(kind)
+    ? `Useful for ${KIND_META[kind].label}: the effect itself, or fillers that add duration`
+    : kind === 'neutral'
+      ? 'Useful for Hearts: anything that restores hearts'
+      : `Useful for ${KIND_META[kind].label}`;
 
   return (
     <section className="inventory" aria-labelledby="inv-title">
@@ -156,6 +174,17 @@ export function Inventory({
               </button>
             )}
           </label>
+          <div className="view-toggle">
+            <Segmented<View>
+              label="Sort ingredients"
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'game', label: 'Game order', title: 'The order the in-game Sort button uses' },
+                { value: 'effect', label: 'By effect', title: 'Grouped by cooking effect' },
+              ]}
+            />
+          </div>
           <Switch checked={ownedOnly} onChange={setOwnedOnly}>
             Owned only
           </Switch>
@@ -170,13 +199,18 @@ export function Inventory({
             <Trash2 size={15} aria-hidden /> Clear
           </button>
         </div>
-        <nav className="jump" aria-label="Jump to group">
-          {sections.map((s) => (
-            <a key={s.id} href={`#g-${s.id}`}>
-              {s.label}
-            </a>
-          ))}
-        </nav>
+        {view === 'effect' && sections.length > 1 && (
+          <nav className="jump" aria-label="Jump to group">
+            {sections.map((s) => (
+              <a key={s.id} href={`#g-${s.id}`}>
+                {s.label}
+              </a>
+            ))}
+          </nav>
+        )}
+        <p className="legend">
+          <span className="legend-mark" aria-hidden /> {legend}
+        </p>
       </div>
 
       {sections.length === 0 && (
@@ -188,13 +222,22 @@ export function Inventory({
 
       {sections.map((s) => (
         <div key={s.id} className="group" id={`g-${s.id}`}>
-          <h3>
-            {s.label}
-            {s.description && <span>{s.description}</span>}
-          </h3>
+          {s.label && (
+            <h3>
+              {s.label}
+              {s.description && <span>{s.description}</span>}
+            </h3>
+          )}
           <ul className="tiles">
             {s.items.map((ing) => (
-              <Tile key={ing.id} ing={ing} count={inventory[ing.id] ?? 0} highlight={relevant(ing, kind)} onSet={onSet} />
+              <Tile
+                key={ing.id}
+                ing={ing}
+                count={inventory[ing.id] ?? 0}
+                highlight={relevant(ing, kind)}
+                hint={KIND_META[kind].label}
+                onSet={onSet}
+              />
             ))}
           </ul>
         </div>
