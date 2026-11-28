@@ -1387,3 +1387,164 @@ button:disabled {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+
+/* ───────── Armor upgrades (held ingredients) ───────── */
+.armor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+.armor-panel summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text);
+}
+.armor-panel summary::-webkit-details-marker {
+  display: none;
+}
+.armor-panel summary::after {
+  content: '▸';
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.armor-panel details[open] summary::after {
+  transform: rotate(90deg);
+}
+.armor-panel summary .meta {
+  margin-left: auto;
+}
+.armor-panel summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.armor-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+.armor-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  min-height: 24px;
+}
+.armor-rows {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.armor-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.armor-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.armor-arrow {
+  color: var(--muted);
+  font-size: 12px;
+}
+.armor-row .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.stars {
+  display: inline-flex;
+}
+.stars button {
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 1px;
+  border: 0;
+  background: none;
+  color: var(--glyph-empty);
+  cursor: pointer;
+}
+.stars button.is-on {
+  color: var(--gold);
+}
+.stars button.is-done {
+  color: color-mix(in srgb, var(--gold) 40%, transparent);
+  cursor: default;
+}
+.stars button:hover:not(:disabled) {
+  transform: scale(1.15);
+}
+.stars button:focus-visible {
+  outline: 2px solid var(--accent);
+  border-radius: 4px;
+}
+.armor-add select {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+}
+.armor-needs ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 12px;
+}
+.armor-needs li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.armor-need-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.armor-need-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.armor-needs li.is-done .armor-need-qty {
+  color: var(--accent);
+}
+.armor-needs li.is-other {
+  color: var(--muted);
+}
+.armor-needs .hint {
+  margin-top: 6px;
+}
+.tile-held {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+}

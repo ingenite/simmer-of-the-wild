@@ -1,11 +1,13 @@
 import { Monitor, Moon, Sun, Undo2 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ArmorHold } from './components/Armor';
 import { Segmented, Stepper, Switch } from './components/Controls';
 import { HeartRow, KIND_META, KindIcon, WheelRow } from './components/Icons';
 import { Inventory } from './components/Inventory';
 import { loadoutFromPreset, Plan, type Loadout } from './components/Plan';
 import { Results } from './components/Results';
 import { Suggestions } from './components/Suggestions';
+import { MAX_LEVEL, materialsNeeded, PIECE_BY_ID, withhold, type ArmorEntry, type ArmorState } from './engine/armor';
 import { BY_ID } from './engine/data';
 import { ARMOR_IDS, PRESETS } from './engine/loadouts';
 import type { PlanInput } from './engine/plan';
@@ -59,9 +61,19 @@ const isLoadout = (v: unknown): v is Loadout => {
     )
   );
 };
-const isArmor = (v: unknown): v is string[] => Array.isArray(v) && v.every((id) => ARMOR_IDS.has(id));
+const isArmorId = (id: string) => ARMOR_IDS.has(id) || !!PIECE_BY_ID[id];
+const isArmor = (v: unknown): v is ArmorState =>
+  !!v &&
+  typeof v === 'object' &&
+  !Array.isArray(v) &&
+  Object.entries(v).every(
+    ([id, e]) => isArmorId(id) && !!e && isCount((e as ArmorEntry).level, MAX_LEVEL) && isCount((e as ArmorEntry).goal, MAX_LEVEL) && (e as ArmorEntry).goal >= (e as ArmorEntry).level,
+  );
+/** Owned armor used to be a list of piece ids, before upgrade levels were tracked. */
+const migrateArmor = (v: unknown): ArmorState | undefined =>
+  Array.isArray(v) ? Object.fromEntries(v.filter((id) => typeof id === 'string' && isArmorId(id)).map((id) => [id, { level: 0, goal: 0 }])) : undefined;
 
-type Undo = { before: Inv; loadoutBefore?: Loadout; label: string };
+type Undo = { before: Inv; loadoutBefore?: Loadout; armorBefore?: ArmorState; message: ReactNode };
 
 export default function App() {
   const [settings, setSettings] = usePersistentState<Settings>('settings', DEFAULT_SETTINGS, isSettings);
@@ -69,7 +81,8 @@ export default function App() {
   const [theme, setTheme] = usePersistentState<Theme>('theme', 'system');
   const [view, setView] = usePersistentState<ResultsView>('results-view', 'effect', isResultsView);
   const [loadout, setLoadout] = usePersistentState<Loadout>('loadout', loadoutFromPreset(PRESETS[0].id), isLoadout);
-  const [armor, setArmor] = usePersistentState<string[]>('armor', [], isArmor);
+  const [armor, setArmor] = usePersistentState<ArmorState>('armor', {}, isArmor, migrateArmor);
+  const [holdOn, setHoldOn] = usePersistentState<boolean>('armor-hold', true, (v): v is boolean => typeof v === 'boolean');
   const [undo, setUndo] = useState<Undo | null>(null);
 
   useEffect(() => {
@@ -99,20 +112,58 @@ export default function App() {
   // Only owned ingredients matter to the optimizer; a stable object avoids needless re-runs.
   const owned = useMemo(() => Object.fromEntries(Object.entries(inventory).filter(([id, n]) => n > 0 && BY_ID[id])), [inventory]);
   const hasInventory = Object.keys(owned).length > 0;
-  const state = useOptimizer('optimize', owned, settings, hasInventory && view === 'effect');
+  // Ingredients saved for armor upgrades are held back: the optimizer only sees what's left.
+  const needs = useMemo(() => materialsNeeded(armor), [armor]);
+  const { available, held } = useMemo(() => (holdOn ? withhold(owned, needs) : { available: owned, held: {} }), [owned, needs, holdOn]);
+  const state = useOptimizer('optimize', available, settings, hasInventory && view === 'effect');
   // The selected effect doesn't change the per-effect overview, so it doesn't trigger a re-run.
   const { mode, useSpecial, algo, maxHearts, maxStamina } = settings;
   const overviewSettings = useMemo<Settings>(
     () => ({ kind: 'neutral', mode, useSpecial, algo, maxHearts, maxStamina }),
     [mode, useSpecial, algo, maxHearts, maxStamina],
   );
-  const overview = useOptimizer('suggest', owned, overviewSettings, hasInventory && view === 'all');
-  const planInput = useMemo<PlanInput>(() => ({ targets: loadout.targets, armor }), [loadout.targets, armor]);
-  const planned = useOptimizer('plan', owned, overviewSettings, hasInventory && view === 'plan', planInput);
+  const overview = useOptimizer('suggest', available, overviewSettings, hasInventory && view === 'all');
+  const ownedArmor = useMemo(() => Object.keys(armor), [armor]);
+  const planInput = useMemo<PlanInput>(() => ({ targets: loadout.targets, armor: ownedArmor }), [loadout.targets, ownedArmor]);
+  const planned = useOptimizer('plan', available, overviewSettings, hasInventory && view === 'plan', planInput);
 
   const openEffect = (k: Kind) => {
     update('kind', k);
     setView('effect');
+  };
+
+  /** The cooking plan's armor chips: owned pieces keep their levels, new ones start at base with no goal. */
+  const setOwnedArmor = (ids: string[]) =>
+    setArmor((a) => Object.fromEntries(ids.map((id) => [id, a[id] ?? { level: 0, goal: 0 }])));
+
+  const take = (inv: Inv, items: Iterable<readonly [string, number]>) => {
+    const next = { ...inv };
+    for (const [id, n] of items) {
+      if (!BY_ID[id]) continue;
+      const left = (next[id] ?? 0) - n;
+      if (left > 0) next[id] = left;
+      else delete next[id];
+    }
+    return next;
+  };
+
+  /** One Great Fairy upgrade done: raise the level and take that tier's ingredients out of the inventory. */
+  const upgraded = (pieceId: string) => {
+    const piece = PIECE_BY_ID[pieceId];
+    const entry = armor[pieceId];
+    if (!piece || !entry || entry.level >= MAX_LEVEL) return;
+    const level = entry.level + 1;
+    setUndo({
+      before: inventory,
+      armorBefore: armor,
+      message: (
+        <>
+          Upgraded <strong>{piece.name}</strong> to ★{level}
+        </>
+      ),
+    });
+    setArmor((a) => ({ ...a, [pieceId]: { level, goal: Math.max(level, entry.goal) } }));
+    setInventory((inv) => take(inv, piece.tiers[level - 1]));
   };
 
   const cooked = (recipe: Recipe, planTarget?: number) => {
@@ -121,19 +172,19 @@ export default function App() {
     if (planTarget !== undefined) {
       setLoadout((l) => ({ ...l, targets: l.targets.map((t, i) => (i === planTarget ? { ...t, have: t.have + 1 } : t)) }));
     }
-    setInventory((inv) => {
-      const next = { ...inv };
-      for (const [id, n] of Object.entries(recipe)) {
-        const left = (next[id] ?? 0) - n;
-        if (left > 0) next[id] = left;
-        else delete next[id];
-      }
-      return next;
-    });
+    setInventory((inv) => take(inv, Object.entries(recipe)));
     const label = Object.entries(recipe)
       .map(([id, n]) => (n > 1 ? `${BY_ID[id].name} ×${n}` : BY_ID[id].name))
       .join(', ');
-    setUndo({ before, loadoutBefore, label });
+    setUndo({
+      before,
+      loadoutBefore,
+      message: (
+        <>
+          Cooked <strong>{label}</strong>
+        </>
+      ),
+    });
   };
 
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
@@ -236,6 +287,8 @@ export default function App() {
             </div>
           </section>
 
+          <ArmorHold armor={armor} onArmor={setArmor} holdOn={holdOn} onHoldOn={setHoldOn} needs={needs} inventory={owned} held={held} onUpgrade={upgraded} />
+
           <section className="panel results-panel" aria-labelledby="results-title">
             <div className="results-head">
               <h2 className="panel-title" id="results-title">
@@ -257,8 +310,8 @@ export default function App() {
                 state={planned}
                 loadout={loadout}
                 onLoadout={setLoadout}
-                armor={armor}
-                onArmor={setArmor}
+                armor={ownedArmor}
+                onArmor={setOwnedArmor}
                 settings={settings}
                 hasInventory={hasInventory}
                 onCook={cooked}
@@ -271,20 +324,19 @@ export default function App() {
           </section>
         </aside>
 
-        <Inventory inventory={inventory} kind={settings.kind} onSet={setCount} onClear={() => setInventory({})} />
+        <Inventory inventory={inventory} kind={settings.kind} held={held} needs={holdOn ? needs : []} onSet={setCount} onClear={() => setInventory({})} />
       </main>
 
       {undo && (
         <div className="toast" role="status">
-          <span>
-            Cooked <strong>{undo.label}</strong>
-          </span>
+          <span>{undo.message}</span>
           <button
             type="button"
             className="btn btn-ghost"
             onClick={() => {
               setInventory(undo.before);
               if (undo.loadoutBefore) setLoadout(undo.loadoutBefore);
+              if (undo.armorBefore) setArmor(undo.armorBefore);
               setUndo(null);
             }}
           >

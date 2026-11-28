@@ -1,5 +1,6 @@
-import { Minus, Plus, Search, Trash2, X } from 'lucide-react';
+import { Minus, Plus, Search, Shield, Trash2, X } from 'lucide-react';
 import { memo, useMemo, useState } from 'react';
+import { PIECE_BY_ID, type Need } from '../engine/armor';
 import { GAME_ORDER, GROUPS, INGREDIENTS } from '../engine/data';
 import type { Group, Ingredient, Inventory as Inv, Kind } from '../engine/types';
 import { isTimed } from '../engine/types';
@@ -54,12 +55,18 @@ const Tile = memo(function Tile({
   count,
   highlight,
   hint,
+  held,
+  heldFor,
   onSet,
 }: {
   ing: Ingredient;
   count: number;
   highlight: boolean;
   hint: string;
+  /** How many are held back for armor upgrades (0 = none needed). */
+  held: number;
+  /** Which upgrades need it, for the tooltip; empty when none do. */
+  heldFor: string;
   onSet: (id: string, n: number) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -73,6 +80,11 @@ const Tile = memo(function Tile({
         <span className="tile-text">
           <span className="tile-name">{ing.name}</span>
           <span className="tile-desc">{describe(ing)}</span>
+          {heldFor && (
+            <span className="tile-held" title={`Held back from recipes for ${heldFor}`}>
+              <Shield size={11} aria-hidden /> {held > 0 ? `${held} held for armor` : 'needed for armor'}
+            </span>
+          )}
         </span>
       </button>
       <div className="tile-qty">
@@ -111,11 +123,16 @@ const Tile = memo(function Tile({
 export function Inventory({
   inventory,
   kind,
+  held,
+  needs,
   onSet,
   onClear,
 }: {
   inventory: Inv;
   kind: Kind;
+  /** Ingredients held back for armor upgrades. */
+  held: Inv;
+  needs: Need[];
   onSet: (id: string, n: number) => void;
   onClear: () => void;
 }) {
@@ -123,6 +140,10 @@ export function Inventory({
   const [ownedOnly, setOwnedOnly] = useState(false);
   const [view, setView] = usePersistentState<View>('inventory-view', 'game', isView);
 
+  const heldFor = useMemo(
+    () => Object.fromEntries(needs.map((n) => [n.id, `${n.for.map((f) => `${PIECE_BY_ID[f.piece].name} (${f.qty})`).join(', ')}: ${n.qty} needed`])),
+    [needs],
+  );
   const total = useMemo(() => Object.values(inventory).reduce((a, b) => a + b, 0), [inventory]);
   const kinds = Object.values(inventory).filter((n) => n > 0).length;
 
@@ -236,6 +257,8 @@ export function Inventory({
                 count={inventory[ing.id] ?? 0}
                 highlight={relevant(ing, kind)}
                 hint={KIND_META[kind].label}
+                held={held[ing.id] ?? 0}
+                heldFor={heldFor[ing.id] ?? ''}
                 onSet={onSet}
               />
             ))}
