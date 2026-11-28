@@ -1,0 +1,220 @@
+import { Monitor, Moon, Sun, Undo2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Segmented, Stepper, Switch } from './components/Controls';
+import { HeartRow, KIND_META, KindIcon, WheelRow } from './components/Icons';
+import { Inventory } from './components/Inventory';
+import { Results } from './components/Results';
+import { BY_ID } from './engine/data';
+import type { Algo, Inventory as Inv, Kind, Mode, Recipe, Settings } from './engine/types';
+import { isTimed } from './engine/types';
+import { usePersistentState } from './hooks/usePersistentState';
+import { useOptimizer } from './hooks/useOptimizer';
+
+const KINDS: Kind[] = ['neutral', 'hearty', 'energizing', 'enduring', 'spicy', 'chilly', 'electro', 'fireproof', 'hasty', 'sneaky', 'mighty', 'tough'];
+
+const DEFAULT_SETTINGS: Settings = {
+  kind: 'neutral',
+  mode: 'both',
+  useSpecial: false,
+  algo: 'balanced',
+  maxHearts: 3,
+  maxStamina: 5,
+};
+
+const isSettings = (v: unknown): v is Settings =>
+  !!v &&
+  typeof v === 'object' &&
+  KINDS.includes((v as Settings).kind) &&
+  ['meals', 'elixirs', 'both'].includes((v as Settings).mode) &&
+  ['balanced', 'maximize'].includes((v as Settings).algo) &&
+  Number.isInteger((v as Settings).maxHearts) &&
+  Number.isInteger((v as Settings).maxStamina);
+
+const isInventory = (v: unknown): v is Inv =>
+  !!v && typeof v === 'object' && Object.values(v).every((n) => Number.isInteger(n) && n >= 0);
+
+type Theme = 'system' | 'light' | 'dark';
+
+export default function App() {
+  const [settings, setSettings] = usePersistentState<Settings>('settings', DEFAULT_SETTINGS, isSettings);
+  const [inventory, setInventory] = usePersistentState<Inv>('inventory', {}, isInventory);
+  const [theme, setTheme] = usePersistentState<Theme>('theme', 'system');
+  const [undo, setUndo] = useState<{ before: Inv; label: string } | null>(null);
+
+  useEffect(() => {
+    if (theme === 'system') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(null), 8000);
+    return () => clearTimeout(t);
+  }, [undo]);
+
+  const update = <K extends keyof Settings>(key: K, value: Settings[K]) => setSettings((s) => ({ ...s, [key]: value }));
+
+  const setCount = useCallback(
+    (id: string, n: number) =>
+      setInventory((inv) => {
+        const next = { ...inv };
+        if (n > 0) next[id] = n;
+        else delete next[id];
+        return next;
+      }),
+    [setInventory],
+  );
+
+  // Only owned ingredients matter to the optimizer; a stable object avoids needless re-runs.
+  const owned = useMemo(() => Object.fromEntries(Object.entries(inventory).filter(([id, n]) => n > 0 && BY_ID[id])), [inventory]);
+  const hasInventory = Object.keys(owned).length > 0;
+  const state = useOptimizer(owned, settings, hasInventory);
+
+  const cooked = (recipe: Recipe) => {
+    const before = inventory;
+    setInventory((inv) => {
+      const next = { ...inv };
+      for (const [id, n] of Object.entries(recipe)) {
+        const left = (next[id] ?? 0) - n;
+        if (left > 0) next[id] = left;
+        else delete next[id];
+      }
+      return next;
+    });
+    const label = Object.entries(recipe)
+      .map(([id, n]) => (n > 1 ? `${BY_ID[id].name} ×${n}` : BY_ID[id].name))
+      .join(', ');
+    setUndo({ before, label });
+  };
+
+  const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
+  const nextTheme: Theme = theme === 'system' ? 'light' : theme === 'light' ? 'dark' : 'system';
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden>
+            🍲
+          </span>
+          <div>
+            <h1>Hyrule Kitchen</h1>
+            <p>Breath of the Wild cooking optimizer · runs entirely on your device</p>
+          </div>
+        </div>
+        <button type="button" className="icon-btn theme" onClick={() => setTheme(nextTheme)} title={`Theme: ${theme} (click for ${nextTheme})`} aria-label={`Theme: ${theme}. Switch to ${nextTheme}`}>
+          <ThemeIcon size={18} />
+        </button>
+      </header>
+
+      <main className="layout">
+        <aside className="kitchen" aria-label="Kitchen">
+          <section className="panel">
+            <h2 className="panel-title">What are you cooking for?</h2>
+            <div className="effects" role="radiogroup" aria-label="Effect">
+              {KINDS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={settings.kind === k}
+                  className="effect"
+                  style={{ '--tone': `var(--k-${k})` } as React.CSSProperties}
+                  onClick={() => update('kind', k)}
+                  title={KIND_META[k].hint}
+                >
+                  <KindIcon kind={k} size={20} />
+                  <span>{KIND_META[k].label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="hint">{KIND_META[settings.kind].hint}</p>
+
+            <div className="field">
+              <span className="field-label" id="mode-label">
+                Dish type
+              </span>
+              <Segmented<Mode>
+                label="Dish type"
+                value={settings.mode}
+                onChange={(v) => update('mode', v)}
+                options={[
+                  { value: 'meals', label: 'Meals', title: 'Food only — no critters or monster parts' },
+                  { value: 'elixirs', label: 'Elixirs', title: 'Critters + monster parts' },
+                  { value: 'both', label: 'Both' },
+                ]}
+              />
+            </div>
+
+            {isTimed(settings.kind) && (
+              <div className="field">
+                <span className="field-label">Optimize for</span>
+                <Segmented<Algo>
+                  label="Optimize for"
+                  value={settings.algo}
+                  onChange={(v) => update('algo', v)}
+                  options={[
+                    { value: 'balanced', label: 'Power, then thrift', title: 'Max level, sensible duration, fewer ingredients' },
+                    { value: 'maximize', label: 'Power, then duration', title: 'Max level, longest duration' },
+                  ]}
+                />
+              </div>
+            )}
+
+            <Switch checked={settings.useSpecial} onChange={(v) => update('useSpecial', v)}>
+              Use fairies, star fragments & dragon parts
+            </Switch>
+          </section>
+
+          <section className="panel stats-panel" aria-label="Link's stats">
+            <div className="link-stat">
+              <span className="field-label">Heart containers</span>
+              <Stepper label="heart containers" value={settings.maxHearts} min={3} max={30} onChange={(v) => update('maxHearts', v)} size="sm" />
+              <HeartRow quarters={settings.maxHearts * 4} />
+            </div>
+            <div className="link-stat">
+              <span className="field-label">Stamina</span>
+              <Stepper
+                label="stamina"
+                value={settings.maxStamina}
+                min={5}
+                max={15}
+                onChange={(v) => update('maxStamina', v)}
+                size="sm"
+                format={(v) => `${Math.floor(v / 5)}${['', '⅕', '⅖', '⅗', '⅘'][v % 5]}`}
+              />
+              <WheelRow fifths={settings.maxStamina} />
+            </div>
+          </section>
+
+          <section className="panel results-panel" aria-labelledby="results-title">
+            <h2 className="panel-title" id="results-title">
+              Best recipes
+            </h2>
+            <Results state={state} settings={settings} hasInventory={hasInventory} onCook={cooked} />
+          </section>
+        </aside>
+
+        <Inventory inventory={inventory} kind={settings.kind} onSet={setCount} onClear={() => setInventory({})} />
+      </main>
+
+      {undo && (
+        <div className="toast" role="status">
+          <span>
+            Cooked <strong>{undo.label}</strong>
+          </span>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              setInventory(undo.before);
+              setUndo(null);
+            }}
+          >
+            <Undo2 size={15} aria-hidden /> Undo
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
