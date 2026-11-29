@@ -72,7 +72,10 @@ const Tile = memo(function Tile({
   const [editing, setEditing] = useState(false);
   const set = (n: number) => onSet(ing.id, Math.max(0, Math.min(MAX, Math.floor(n) || 0)));
   return (
-    <li className={`tile${count > 0 ? ' has' : ''}${highlight ? ' hl' : ''}`} title={highlight ? `Useful for ${hint}` : undefined}>
+    <li
+      className={`tile${count > 0 ? ' has' : ''}${highlight ? ' hl' : ''}`}
+      title={highlight ? `Useful for ${hint}` : undefined}
+    >
       <button type="button" className="tile-main" onClick={() => set(count + 1)} title={`Add one ${ing.name}`}>
         <span className="emoji" aria-hidden>
           {ing.emoji}
@@ -88,7 +91,12 @@ const Tile = memo(function Tile({
         </span>
       </button>
       <div className="tile-qty">
-        <button type="button" aria-label={`Remove one ${ing.name}`} disabled={count === 0} onClick={() => set(count - 1)}>
+        <button
+          type="button"
+          aria-label={`Remove one ${ing.name}`}
+          disabled={count === 0}
+          onClick={() => set(count - 1)}
+        >
           <Minus size={14} strokeWidth={2.5} />
         </button>
         {editing ? (
@@ -108,7 +116,12 @@ const Tile = memo(function Tile({
             }}
           />
         ) : (
-          <button type="button" className="qty" aria-label={`${ing.name}: ${count}. Click to type a quantity`} onClick={() => setEditing(true)}>
+          <button
+            type="button"
+            className="qty"
+            aria-label={`${ing.name}: ${count}. Click to type a quantity`}
+            onClick={() => setEditing(true)}
+          >
             {count}
           </button>
         )}
@@ -141,7 +154,13 @@ export function Inventory({
   const [view, setView] = usePersistentState<View>('inventory-view', 'game', isView);
 
   const heldFor = useMemo(
-    () => Object.fromEntries(needs.map((n) => [n.id, `${n.for.map((f) => `${PIECE_BY_ID[f.piece].name} (${f.qty})`).join(', ')}: ${n.qty} needed`])),
+    () =>
+      Object.fromEntries(
+        needs.map((n) => [
+          n.id,
+          `${n.for.map((f) => `${PIECE_BY_ID[f.piece].name} (${f.qty})`).join(', ')}: ${n.qty} needed`,
+        ]),
+      ),
     [needs],
   );
   const total = useMemo(() => Object.values(inventory).reduce((a, b) => a + b, 0), [inventory]);

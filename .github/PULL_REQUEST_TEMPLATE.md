@@ -4,6 +4,7 @@
 
 ## How it was checked
 
+- [ ] `npm run lint` and `npm run format:check` pass
 - [ ] `npm test` passes
 - [ ] `npm run build` passes (type-check + production build)
 - [ ] If cooking results change: the new values are backed by a source or an in-game check (say which below)

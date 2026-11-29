@@ -30,6 +30,7 @@ export interface Preset {
 }
 
 /** Armor that can replace climate and shock food, as named by the presets' skip conditions. */
+// prettier-ignore
 export const ARMOR_SETS: { name: string; pieces: { id: string; slot: string }[] }[] = [
   { name: 'Snowquill', pieces: [{ id: 'snowquill-headdress', slot: 'Head' }, { id: 'snowquill-tunic', slot: 'Body' }, { id: 'snowquill-trousers', slot: 'Legs' }] },
   { name: 'Warm Doublet', pieces: [{ id: 'warm-doublet', slot: 'Body' }] },
@@ -44,6 +45,7 @@ export const ARMOR_IDS = new Set(ARMOR_SETS.flatMap((s) => s.pieces.map((p) => p
  * Preset loadouts, transcribed from research/cooking-loadouts.json (see research/cooking-loadouts.md
  * for sources). Counts are editorial defaults: no source gives per-stage quantities.
  */
+// prettier-ignore
 export const PRESETS: Preset[] = [
   {
     id: 'early-game',

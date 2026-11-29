@@ -23,10 +23,14 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const index = Math.max(
+    0,
+    options.findIndex((o) => o.value === value),
+  );
 
   const onKey = (e: KeyboardEvent) => {
-    const delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    const delta =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!delta) return;
     e.preventDefault();
     const next = (index + delta + options.length) % options.length;
@@ -103,13 +107,23 @@ export function Stepper({
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
   return (
     <div className={`stepper stepper-${size}`} role="group" aria-label={label}>
-      <button type="button" aria-label={`Decrease ${label}`} disabled={value <= min} onClick={() => onChange(clamp(value - 1))}>
+      <button
+        type="button"
+        aria-label={`Decrease ${label}`}
+        disabled={value <= min}
+        onClick={() => onChange(clamp(value - 1))}
+      >
         <Minus size={14} strokeWidth={2.5} />
       </button>
       <span className="stepper-value" aria-live="polite">
         {format ? format(value) : value}
       </span>
-      <button type="button" aria-label={`Increase ${label}`} disabled={value >= max} onClick={() => onChange(clamp(value + 1))}>
+      <button
+        type="button"
+        aria-label={`Increase ${label}`}
+        disabled={value >= max}
+        onClick={() => onChange(clamp(value + 1))}
+      >
         <Plus size={14} strokeWidth={2.5} />
       </button>
     </div>

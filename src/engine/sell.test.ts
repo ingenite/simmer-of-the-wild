@@ -10,7 +10,14 @@ const research = JSON.parse(researchJson) as {
   ingredients: Record<string, { sell: number; buyBase: number; cookLowPrice?: boolean }>;
   examples: { ingredients: string[]; expected: number | null }[];
 };
-const s: Settings = { kind: 'neutral', mode: 'both', useSpecial: false, algo: 'balanced', maxHearts: 10, maxStamina: 10 };
+const s: Settings = {
+  kind: 'neutral',
+  mode: 'both',
+  useSpecial: false,
+  algo: 'balanced',
+  maxHearts: 10,
+  maxStamina: 10,
+};
 const recipeOf = (ids: string[]): Recipe => {
   const r: Recipe = {};
   for (const id of ids) r[id] = (r[id] ?? 0) + 1;
@@ -46,7 +53,8 @@ describe('prices', () => {
   });
 
   it('count dragon parts and stars as low-price exactly where the datamine tags CookLowPrice', () => {
-    for (const i of INGREDIENTS) expect([i.id, i.category === 'dragon']).toEqual([i.id, !!research.ingredients[i.id].cookLowPrice]);
+    for (const i of INGREDIENTS)
+      expect([i.id, i.category === 'dragon']).toEqual([i.id, !!research.ingredients[i.id].cookLowPrice]);
   });
 });
 
@@ -54,7 +62,10 @@ describe('dishPrice', () => {
   it('reproduces the sourced examples', () => {
     for (const ex of research.examples) {
       if (ex.expected === null) continue;
-      expect([ex.ingredients.join('+'), dishPrice(recipeOf(ex.ingredients))]).toEqual([ex.ingredients.join('+'), ex.expected]);
+      expect([ex.ingredients.join('+'), dishPrice(recipeOf(ex.ingredients))]).toEqual([
+        ex.ingredients.join('+'),
+        ex.expected,
+      ]);
     }
   });
 
@@ -64,16 +75,19 @@ describe('dishPrice', () => {
   });
 
   it('uses the float32 product: 1.8 × 45 is 81, not 80.99', () => {
-    const pair = Object.keys(PRICES).flatMap((a) => Object.keys(PRICES).map((b) => [a, b] as const)).find(
-      ([a, b]) => BY_ID[a].category === 'food' && BY_ID[b].category === 'food' && a !== b && sellPrice(a) + sellPrice(b) === 45,
-    );
+    const pair = Object.keys(PRICES)
+      .flatMap((a) => Object.keys(PRICES).map((b) => [a, b] as const))
+      .find(
+        ([a, b]) =>
+          BY_ID[a].category === 'food' && BY_ID[b].category === 'food' && a !== b && sellPrice(a) + sellPrice(b) === 45,
+      );
     expect(pair).toBeDefined();
     expect(dishPrice(recipeOf([...pair!]))).toBe(90);
   });
 
   it('sells junk for 2 and counts dragon parts as 1 rupee', () => {
     expect(dishPrice({ fairy: 1 })).toBe(JUNK_PRICE);
-    expect(dishPrice({ 'bokoblin-horn': 1, apple: 1 })).toBe(JUNK_PRICE);
+    expect(dishPrice({ 'bokoblin-horn': 1, 'apple': 1 })).toBe(JUNK_PRICE);
     expect(dishPrice({ 'shard-of-dinraals-horn': 1, 'raw-gourmet-meat': 1 })).toBe(70); // (1 + 35) × 1.8 = 64.8 → 70
   });
 });
@@ -109,7 +123,7 @@ describe('sellPlan', () => {
   });
 
   it("never cooks spices or fairies without food, and doesn't mix meals with elixirs", () => {
-    const alone = sellPlan({ 'goron-spice': 3, fairy: 1 }, s, none);
+    const alone = sellPlan({ 'goron-spice': 3, 'fairy': 1 }, s, none);
     expect(alone.dishes).toEqual([]);
     const mixed = sellPlan({ 'goron-spice': 3, 'raw-gourmet-meat': 1, 'lynel-guts': 2, 'hightail-lizard': 2 }, s, none);
     expect(mixed.dishes.map((d) => d.type).sort()).toEqual(['elixir', 'meal']);
@@ -117,7 +131,10 @@ describe('sellPlan', () => {
   });
 
   it('sells dragon parts and stars raw, and leaves kept ingredients alone', () => {
-    const o = sellPlan({ 'star-fragment': 1, 'dinraals-scale': 2, apple: 5, 'raw-gourmet-meat': 5 }, s, { keep: ['raw-gourmet-meat'], plan: null });
+    const o = sellPlan({ 'star-fragment': 1, 'dinraals-scale': 2, 'apple': 5, 'raw-gourmet-meat': 5 }, s, {
+      keep: ['raw-gourmet-meat'],
+      plan: null,
+    });
     expect(o.raw.map((r) => r.id).sort()).toEqual(['dinraals-scale', 'star-fragment']);
     expect(sold(o)['raw-gourmet-meat']).toBeUndefined();
     expect(o.dishes).toHaveLength(1);
@@ -126,7 +143,10 @@ describe('sellPlan', () => {
 
   it('holds back what the cooking plan needs', () => {
     const inv = { 'mighty-bananas': 3, 'raw-gourmet-meat': 5 };
-    const o = sellPlan(inv, s, { keep: [], plan: { targets: [{ kind: 'mighty', count: 1, minLevel: 1, have: 0 }], armor: [] } });
+    const o = sellPlan(inv, s, {
+      keep: [],
+      plan: { targets: [{ kind: 'mighty', count: 1, minLevel: 1, have: 0 }], armor: [] },
+    });
     const reserved = Object.values(o.reserved).reduce((a, n) => a + n, 0);
     expect(reserved).toBeGreaterThan(0);
     const total = (i: Inventory) => Object.values(i).reduce((a, n) => a + n, 0);
@@ -151,9 +171,19 @@ describe('sellPlan', () => {
   });
 
   it('matches a brute-force optimum on small stashes', () => {
-    const ids = ['apple', 'raw-gourmet-meat', 'goron-spice', 'hylian-rice', 'lynel-guts', 'bokoblin-horn', 'hightail-lizard', 'energetic-rhino-beetle', 'acorn'];
+    const ids = [
+      'apple',
+      'raw-gourmet-meat',
+      'goron-spice',
+      'hylian-rice',
+      'lynel-guts',
+      'bokoblin-horn',
+      'hightail-lizard',
+      'energetic-rhino-beetle',
+      'acorn',
+    ];
     let seed = 7;
-    const rand = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+    const rand = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
     for (let trial = 0; trial < 300; trial++) {
       const units = Array.from({ length: 2 + Math.floor(rand() * 7) }, () => ids[Math.floor(rand() * ids.length)]);
       const best = bruteForce(units);
@@ -177,7 +207,10 @@ function bruteForce(units: string[]): number {
   const blocks: string[][] = [];
   const go = (i: number) => {
     if (i === units.length) {
-      best = Math.max(best, blocks.reduce((a, b) => a + blockValue(b), 0));
+      best = Math.max(
+        best,
+        blocks.reduce((a, b) => a + blockValue(b), 0),
+      );
       return;
     }
     for (const b of blocks) {

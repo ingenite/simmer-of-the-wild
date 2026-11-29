@@ -26,19 +26,20 @@ export const MAX_LEVEL = 4;
 
 /** Upgrade materials that aren't cooking ingredients, so they're never in the inventory. */
 export const OTHER_MATERIALS: Record<string, { name: string; emoji: string }> = {
-  flint: { name: 'Flint', emoji: '🪨' },
-  amber: { name: 'Amber', emoji: '🟠' },
-  opal: { name: 'Opal', emoji: '🫧' },
+  'flint': { name: 'Flint', emoji: '🪨' },
+  'amber': { name: 'Amber', emoji: '🟠' },
+  'opal': { name: 'Opal', emoji: '🫧' },
   'luminous-stone': { name: 'Luminous Stone', emoji: '✨' },
-  topaz: { name: 'Topaz', emoji: '🟡' },
-  ruby: { name: 'Ruby', emoji: '🔴' },
-  sapphire: { name: 'Sapphire', emoji: '🔵' },
-  diamond: { name: 'Diamond', emoji: '💎' },
+  'topaz': { name: 'Topaz', emoji: '🟡' },
+  'ruby': { name: 'Ruby', emoji: '🔴' },
+  'sapphire': { name: 'Sapphire', emoji: '🔵' },
+  'diamond': { name: 'Diamond', emoji: '💎' },
 };
 
 export const materialName = (id: string) => BY_ID[id]?.name ?? OTHER_MATERIALS[id]?.name ?? id;
 export const materialEmoji = (id: string) => BY_ID[id]?.emoji ?? OTHER_MATERIALS[id]?.emoji ?? '❔';
 
+// prettier-ignore
 export const ARMOR_PIECES: ArmorPiece[] = [
   { id: 'hylian-hood', name: 'Hylian Hood', set: 'Hylian', slot: 'head', tiers: [[['bokoblin-horn', 5]], [['bokoblin-horn', 8], ['bokoblin-fang', 5]], [['bokoblin-fang', 10], ['bokoblin-guts', 5]], [['bokoblin-guts', 15], ['amber', 15]]] },
   { id: 'hylian-trousers', name: 'Hylian Trousers', set: 'Hylian', slot: 'legs', tiers: [[['bokoblin-horn', 5]], [['bokoblin-horn', 8], ['bokoblin-fang', 5]], [['bokoblin-fang', 10], ['bokoblin-guts', 5]], [['bokoblin-guts', 15], ['amber', 15]]] },

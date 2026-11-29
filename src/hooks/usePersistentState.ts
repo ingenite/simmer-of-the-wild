@@ -22,7 +22,12 @@ function read<T>(key: string, fallback: T, validate?: (v: unknown) => v is T, mi
 }
 
 /** useState that survives reloads (per-browser, local only). */
-export function usePersistentState<T>(key: string, fallback: T, validate?: (v: unknown) => v is T, migrate?: Migrate<T>) {
+export function usePersistentState<T>(
+  key: string,
+  fallback: T,
+  validate?: (v: unknown) => v is T,
+  migrate?: Migrate<T>,
+) {
   const [value, setValue] = useState<T>(() => read(key, fallback, validate, migrate));
   useEffect(() => {
     try {

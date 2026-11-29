@@ -33,20 +33,37 @@ function DishRow({ dish, onSold }: { dish: SellDish; onSold: (r: Recipe, price: 
           <span className="suggestion-head">
             {dish.times > 1 && <span className="step-times">{dish.times}×</span>}
             <strong className="sell-price">{rupees(dish.price)}</strong>
-            <span className="sell-raw">{dish.times > 1 ? 'each, ' : ''}vs {dish.raw} raw</span>
+            <span className="sell-raw">
+              {dish.times > 1 ? 'each, ' : ''}vs {dish.raw} raw
+            </span>
             <span className={`badge badge-${dish.type}`}>{dish.type === 'meal' ? 'Meal' : 'Elixir'}</span>
           </span>
           <Pot recipe={dish.recipe} />
         </span>
       </div>
-      <button type="button" className="btn btn-ghost suggestion-cook" onClick={() => onSold(dish.recipe, dish.price)} title="I cooked and sold one: take its ingredients out of the inventory">
+      <button
+        type="button"
+        className="btn btn-ghost suggestion-cook"
+        onClick={() => onSold(dish.recipe, dish.price)}
+        title="I cooked and sold one: take its ingredients out of the inventory"
+      >
         Sold
       </button>
     </li>
   );
 }
 
-function RawRow({ id, n, price, onSold }: { id: string; n: number; price: number; onSold: (r: Recipe, price: number) => void }) {
+function RawRow({
+  id,
+  n,
+  price,
+  onSold,
+}: {
+  id: string;
+  n: number;
+  price: number;
+  onSold: (r: Recipe, price: number) => void;
+}) {
   const ing = BY_ID[id];
   return (
     <li className="suggestion sell-row is-raw">
@@ -62,7 +79,12 @@ function RawRow({ id, n, price, onSold }: { id: string; n: number; price: number
           <Pot recipe={{ [id]: n }} />
         </span>
       </div>
-      <button type="button" className="btn btn-ghost suggestion-cook" onClick={() => onSold({ [id]: n }, price * n)} title={`I sold these: take ${n} ${ing.name} out of the inventory`}>
+      <button
+        type="button"
+        className="btn btn-ghost suggestion-cook"
+        onClick={() => onSold({ [id]: n }, price * n)}
+        title={`I sold these: take ${n} ${ing.name} out of the inventory`}
+      >
         Sold
       </button>
     </li>
@@ -117,7 +139,9 @@ export function Sell({
   const running = state.status === 'running';
 
   const kept = new Set(keep);
-  const kinds = Object.keys(inventory).sort((a, b) => sellPrice(b) - sellPrice(a) || BY_ID[a].name.localeCompare(BY_ID[b].name));
+  const kinds = Object.keys(inventory).sort(
+    (a, b) => sellPrice(b) - sellPrice(a) || BY_ID[a].name.localeCompare(BY_ID[b].name),
+  );
   const selling = kinds.filter((id) => !kept.has(id)).length;
   const toggle = (id: string) => onKeep(kept.has(id) ? keep.filter((k) => k !== id) : [...keep, id]);
   const reservedCount = outcome ? Object.values(outcome.reserved).reduce((a, n) => a + n, 0) : 0;
@@ -133,7 +157,9 @@ export function Sell({
           <div>
             <p className="sell-total">{rupees(outcome.total)}</p>
             <p className="meta">
-              {outcome.total > outcome.rawTotal ? `+${(outcome.total - outcome.rawTotal).toLocaleString()} over selling it all raw` : 'Nothing gains from cooking'}
+              {outcome.total > outcome.rawTotal
+                ? `+${(outcome.total - outcome.rawTotal).toLocaleString()} over selling it all raw`
+                : 'Nothing gains from cooking'}
               {dishCount > 0 && ` · ${dishCount} ${dishCount === 1 ? 'dish' : 'dishes'} to cook`}
             </p>
           </div>
@@ -143,7 +169,9 @@ export function Sell({
       <Switch checked={reserve} onChange={onReserve}>
         Keep what the cooking plan needs
       </Switch>
-      {reserve && reservedCount > 0 && <p className="hint sell-hint">{reservedCount} ingredients held back for the plan.</p>}
+      {reserve && reservedCount > 0 && (
+        <p className="hint sell-hint">{reservedCount} ingredients held back for the plan.</p>
+      )}
 
       {!outcome ? (
         <div className="empty">Pricing…</div>
@@ -174,14 +202,25 @@ export function Sell({
 
       <details className="sell-pick">
         <summary>
-          What to sell <span className="meta">{selling === kinds.length ? 'everything' : `${selling} of ${kinds.length} kinds`}</span>
+          What to sell{' '}
+          <span className="meta">
+            {selling === kinds.length ? 'everything' : `${selling} of ${kinds.length} kinds`}
+          </span>
         </summary>
         <p className="hint">
-          Click to keep an ingredient out of the sale.{holding && ' Ingredients held for armor upgrades are never sold.'}
+          Click to keep an ingredient out of the sale.
+          {holding && ' Ingredients held for armor upgrades are never sold.'}
         </p>
         <div className="sell-chips">
           {kinds.map((id) => (
-            <button key={id} type="button" className="chip" aria-pressed={!kept.has(id)} onClick={() => toggle(id)} title={`${BY_ID[id].name}: ${sellPrice(id)} rupees each`}>
+            <button
+              key={id}
+              type="button"
+              className="chip"
+              aria-pressed={!kept.has(id)}
+              onClick={() => toggle(id)}
+              title={`${BY_ID[id].name}: ${sellPrice(id)} rupees each`}
+            >
               <span aria-hidden>{BY_ID[id].emoji}</span> {BY_ID[id].name} ×{inventory[id]}
             </button>
           ))}

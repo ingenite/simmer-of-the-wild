@@ -24,7 +24,9 @@ const meal = (names: string[]) => {
 describe('cook', () => {
   it('handles empty and dubious pots', () => {
     expect(cook({}).type).toBe('empty');
-    expect(cook(r('Voltfruit', 'Electric Safflina', 'Electric Safflina', 'Thunderwing Butterfly')).type).toBe('dubious');
+    expect(cook(r('Voltfruit', 'Electric Safflina', 'Electric Safflina', 'Thunderwing Butterfly')).type).toBe(
+      'dubious',
+    );
     expect(cook(r('Staminoka Bass', 'Summerwing Butterfly')).type).toBe('dubious');
   });
 
@@ -54,19 +56,34 @@ describe('cook', () => {
 
   it('timed effects and levels', () => {
     expect(meal(['Voltfruit', 'Electric Safflina', 'Electric Safflina']).meal.effect).toEqual({
-      kind: 'electro', potency: 1, wasted: 2, duration: 450,
+      kind: 'electro',
+      potency: 1,
+      wasted: 2,
+      duration: 450,
     });
     expect(meal(['Chillshroom', 'Chillshroom', 'Hydromelon', 'Hydromelon', 'Hydromelon']).meal.effect).toEqual({
-      kind: 'chilly', potency: 2, wasted: 1, duration: 750,
+      kind: 'chilly',
+      potency: 2,
+      wasted: 1,
+      duration: 750,
     });
     expect(meal(['Goron Spice', 'Voltfin Trout', 'Voltfin Trout', 'Bird Egg', 'Bird Egg']).meal.effect).toEqual({
-      kind: 'electro', potency: 3, wasted: 0, duration: 510,
+      kind: 'electro',
+      potency: 3,
+      wasted: 0,
+      duration: 510,
     });
     expect(meal(['Bird Egg', 'Blue Nightshade']).meal.effect).toEqual({
-      kind: 'sneaky', potency: 1, wasted: 0, duration: 210,
+      kind: 'sneaky',
+      potency: 1,
+      wasted: 0,
+      duration: 210,
     });
     expect(meal(['Rushroom', 'Rushroom', 'Swift Carrot']).meal.effect).toEqual({
-      kind: 'hasty', potency: 1, wasted: 2, duration: 180,
+      kind: 'hasty',
+      potency: 1,
+      wasted: 2,
+      duration: 180,
     });
   });
 
@@ -79,10 +96,14 @@ describe('cook', () => {
 
   it('stamina waste', () => {
     expect(meal(['Stamella Shroom', 'Stamella Shroom', 'Stamella Shroom']).meal.stamina).toEqual({
-      type: 'restores', potency: 4, wasted: 1,
+      type: 'restores',
+      potency: 4,
+      wasted: 1,
     });
     expect(meal(['Staminoka Bass', 'Staminoka Bass', 'Staminoka Bass', 'Stamella Shroom']).meal.stamina).toEqual({
-      type: 'restores', potency: 18, wasted: 1,
+      type: 'restores',
+      potency: 18,
+      wasted: 1,
     });
   });
 
@@ -110,7 +131,10 @@ describe('cook', () => {
     const hasty = meal(['Swift Carrot', 'Star Fragment']);
     expect(hasty.meal.effect).toEqual({ kind: 'hasty', potency: 1, wasted: 0, duration: 90 });
     expect(hasty.meal.randomBonuses).toEqual(['potency', 'duration', 'redHearts']);
-    expect(meal(['Swift Carrot', 'Hearty Radish', 'Star Fragment']).meal.hearts).toEqual({ type: 'restores', quarters: 36 });
+    expect(meal(['Swift Carrot', 'Hearty Radish', 'Star Fragment']).meal.hearts).toEqual({
+      type: 'restores',
+      quarters: 36,
+    });
     expect(meal(['Chillshroom', 'Star Fragment', 'Star Fragment']).meal.effect?.duration).toBe(210);
     expect(meal(['Raw Gourmet Meat', 'Star Fragment']).meal.hearts).toEqual({ type: 'restores', quarters: 36 });
   });
@@ -136,7 +160,14 @@ describe('combinations', () => {
 });
 
 describe('optimize', () => {
-  const base: Settings = { kind: 'mighty', mode: 'both', useSpecial: false, algo: 'balanced', maxHearts: 10, maxStamina: 5 };
+  const base: Settings = {
+    kind: 'mighty',
+    mode: 'both',
+    useSpecial: false,
+    algo: 'balanced',
+    maxHearts: 10,
+    maxStamina: 5,
+  };
   const inv = {
     'mighty-bananas': 10,
     'razorshroom': 3,
@@ -179,7 +210,14 @@ describe('suggest', () => {
     'bokoblin-horn': 3,
     'apple': 5,
   };
-  const s: Settings = { kind: 'neutral', mode: 'both', useSpecial: false, algo: 'balanced', maxHearts: 10, maxStamina: 10 };
+  const s: Settings = {
+    kind: 'neutral',
+    mode: 'both',
+    useSpecial: false,
+    algo: 'balanced',
+    maxHearts: 10,
+    maxStamina: 10,
+  };
 
   it('returns the top optimize() result for every effect', () => {
     const { suggestions } = suggest(inv, s);
