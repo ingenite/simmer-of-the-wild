@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Outcome, SuggestOutcome } from '../engine/optimize';
 import type { PlanInput, PlanOutcome } from '../engine/plan';
+import type { SellInput, SellOutcome } from '../engine/sell';
 import type { Inventory, Settings } from '../engine/types';
 import type { Task } from '../engine/worker';
 
@@ -10,6 +11,14 @@ interface Outcomes {
   optimize: Outcome;
   suggest: SuggestOutcome;
   plan: PlanOutcome;
+  sell: SellOutcome;
+}
+
+interface Inputs {
+  optimize: undefined;
+  suggest: undefined;
+  plan: PlanInput;
+  sell: SellInput;
 }
 
 export type OptimizerState<O = Outcome> =
@@ -22,7 +31,7 @@ export type OptimizerState<O = Outcome> =
  * Re-runs the optimizer in a Web Worker whenever inventory or settings change.
  * A newer request always wins: a stale in-flight job is cancelled, never shown.
  */
-export function useOptimizer<T extends Task>(task: T, inv: Inventory, settings: Settings, enabled: boolean, input?: PlanInput): OptimizerState<Outcomes[T]> {
+export function useOptimizer<T extends Task>(task: T, inv: Inventory, settings: Settings, enabled: boolean, input?: Inputs[T]): OptimizerState<Outcomes[T]> {
   const [state, setState] = useState<OptimizerState<Outcomes[T]>>({ status: 'idle' });
   const worker = useRef<Worker | null>(null);
   const jobId = useRef(0);

@@ -12,6 +12,7 @@
   --heart: #e04848;
   --stamina: #4fae3c;
   --gold: #d9a514;
+  --rupee: #1f9a55;
   --glyph-empty: color-mix(in srgb, var(--text) 12%, transparent);
   --shadow: 0 1px 2px rgb(30 40 30 / 0.06), 0 4px 16px rgb(30 40 30 / 0.06);
   --radius: 14px;
@@ -51,6 +52,7 @@
     --heart: #f05c5c;
     --stamina: #7bd36b;
     --gold: #f2c94c;
+    --rupee: #4fcf85;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
     --k-neutral: #f26b6b;
     --k-hearty: #f2c94c;
@@ -81,6 +83,7 @@
   --heart: #f05c5c;
   --stamina: #7bd36b;
   --gold: #f2c94c;
+  --rupee: #4fcf85;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
   --k-neutral: #f26b6b;
   --k-hearty: #f2c94c;
@@ -965,6 +968,103 @@ button:disabled {
 
 .toast .btn-ghost:hover {
   background: color-mix(in srgb, var(--bg) 12%, transparent);
+}
+
+/* ───────── Cook to sell ───────── */
+
+.sell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sell-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--rupee) 35%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--rupee) 8%, var(--surface-2));
+}
+
+.sell-summary p {
+  margin: 0;
+}
+
+.sell-gem {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: var(--rupee);
+  background: color-mix(in srgb, var(--rupee) 16%, transparent);
+}
+
+.sell-total {
+  font-size: 22px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.sell-row {
+  --tone: var(--rupee);
+}
+
+.sell-row.is-raw {
+  --tone: var(--border-strong);
+}
+
+.sell-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.sell-raw {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sell-sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sell-hint {
+  margin: 0;
+}
+
+.sell-pick {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.sell-pick summary {
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 14px;
+}
+
+.sell-pick summary .meta {
+  margin-left: 6px;
+  font-weight: 500;
+}
+
+.sell-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sell-chips .chip[aria-pressed='false'] {
+  text-decoration: line-through;
+  opacity: 0.75;
 }
 
 /* ───────── Footer ───────── */

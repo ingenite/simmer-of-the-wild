@@ -6,11 +6,13 @@ import { HeartRow, KIND_META, KindIcon, WheelRow } from './components/Icons';
 import { Inventory } from './components/Inventory';
 import { loadoutFromPreset, Plan, type Loadout } from './components/Plan';
 import { Results } from './components/Results';
+import { Sell } from './components/Sell';
 import { Suggestions } from './components/Suggestions';
 import { MAX_LEVEL, materialsNeeded, PIECE_BY_ID, withhold, type ArmorEntry, type ArmorState } from './engine/armor';
-import { BY_ID } from './engine/data';
+import { BY_ID, INGREDIENTS } from './engine/data';
 import { ARMOR_IDS, PRESETS } from './engine/loadouts';
 import type { PlanInput } from './engine/plan';
+import type { SellInput } from './engine/sell';
 import type { Algo, Inventory as Inv, Kind, Mode, Recipe, Settings } from './engine/types';
 import { isTimed, KINDS } from './engine/types';
 import { usePersistentState } from './hooks/usePersistentState';
@@ -38,10 +40,17 @@ const isInventory = (v: unknown): v is Inv =>
   !!v && typeof v === 'object' && Object.values(v).every((n) => Number.isInteger(n) && n >= 0);
 
 type Theme = 'system' | 'light' | 'dark';
-/** `effect`: top recipes for the selected effect. `all`: the best recipe for every effect. `plan`: the cooking plan. */
-type ResultsView = 'effect' | 'all' | 'plan';
+/**
+ * `effect`: top recipes for the selected effect. `all`: the best recipe for every effect. `plan`: the cooking plan.
+ * `sell`: what to cook and sell for the most rupees.
+ */
+type ResultsView = 'effect' | 'all' | 'plan' | 'sell';
 
-const isResultsView = (v: unknown): v is ResultsView => v === 'effect' || v === 'all' || v === 'plan';
+const isResultsView = (v: unknown): v is ResultsView => v === 'effect' || v === 'all' || v === 'plan' || v === 'sell';
+
+/** Kept out of the sale until the user says otherwise: fairies revive, dragon parts and stars make critical cooks. */
+const DEFAULT_SELL_KEEP = INGREDIENTS.filter((i) => i.category === 'fairy' || i.category === 'dragon').map((i) => i.id);
+const isIdList = (v: unknown): v is string[] => Array.isArray(v) && v.every((id) => typeof id === 'string' && !!BY_ID[id]);
 
 const isCount = (n: unknown, max = 99) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
 const isLoadout = (v: unknown): v is Loadout => {
@@ -83,6 +92,8 @@ export default function App() {
   const [loadout, setLoadout] = usePersistentState<Loadout>('loadout', loadoutFromPreset(PRESETS[0].id), isLoadout);
   const [armor, setArmor] = usePersistentState<ArmorState>('armor', {}, isArmor, migrateArmor);
   const [holdOn, setHoldOn] = usePersistentState<boolean>('armor-hold', true, (v): v is boolean => typeof v === 'boolean');
+  const [sellKeep, setSellKeep] = usePersistentState<string[]>('sell-keep', DEFAULT_SELL_KEEP, isIdList);
+  const [sellReserve, setSellReserve] = usePersistentState<boolean>('sell-reserve', true, (v): v is boolean => typeof v === 'boolean');
   const [undo, setUndo] = useState<Undo | null>(null);
 
   useEffect(() => {
@@ -126,6 +137,8 @@ export default function App() {
   const ownedArmor = useMemo(() => Object.keys(armor), [armor]);
   const planInput = useMemo<PlanInput>(() => ({ targets: loadout.targets, armor: ownedArmor }), [loadout.targets, ownedArmor]);
   const planned = useOptimizer('plan', available, overviewSettings, hasInventory && view === 'plan', planInput);
+  const sellInput = useMemo<SellInput>(() => ({ keep: sellKeep, plan: sellReserve ? planInput : null }), [sellKeep, sellReserve, planInput]);
+  const forSale = useOptimizer('sell', available, overviewSettings, hasInventory && view === 'sell', sellInput);
 
   const openEffect = (k: Kind) => {
     update('kind', k);
@@ -164,6 +177,22 @@ export default function App() {
     });
     setArmor((a) => ({ ...a, [pieceId]: { level, goal: Math.max(level, entry.goal) } }));
     setInventory((inv) => take(inv, piece.tiers[level - 1]));
+  };
+
+  const sold = (recipe: Recipe, price: number) => {
+    const before = inventory;
+    setInventory((inv) => take(inv, Object.entries(recipe)));
+    const label = Object.entries(recipe)
+      .map(([id, n]) => (n > 1 ? `${BY_ID[id].name} ×${n}` : BY_ID[id].name))
+      .join(', ');
+    setUndo({
+      before,
+      message: (
+        <>
+          Sold <strong>{label}</strong> for {price.toLocaleString()} rupees
+        </>
+      ),
+    });
   };
 
   const cooked = (recipe: Recipe, planTarget?: number) => {
@@ -292,7 +321,7 @@ export default function App() {
           <section className="panel results-panel" aria-labelledby="results-title">
             <div className="results-head">
               <h2 className="panel-title" id="results-title">
-                {view === 'all' ? 'Best per effect' : view === 'plan' ? 'Cooking plan' : 'Best recipes'}
+                {view === 'all' ? 'Best per effect' : view === 'plan' ? 'Cooking plan' : view === 'sell' ? 'Cook to sell' : 'Best recipes'}
               </h2>
               <Segmented<ResultsView>
                 label="Show"
@@ -302,10 +331,23 @@ export default function App() {
                   { value: 'effect', label: KIND_META[settings.kind].label, title: 'Top 3 recipes for the selected effect' },
                   { value: 'all', label: 'All effects', title: 'The best recipe for every effect' },
                   { value: 'plan', label: 'Plan', title: 'What to cook to fill a loadout' },
+                  { value: 'sell', label: 'Sell', title: 'What to cook and sell for the most rupees' },
                 ]}
               />
             </div>
-            {view === 'plan' ? (
+            {view === 'sell' ? (
+              <Sell
+                state={forSale}
+                inventory={available}
+                keep={sellKeep}
+                onKeep={setSellKeep}
+                reserve={sellReserve}
+                onReserve={setSellReserve}
+                hasInventory={hasInventory}
+                holding={Object.keys(held).length > 0}
+                onSold={sold}
+              />
+            ) : view === 'plan' ? (
               <Plan
                 state={planned}
                 loadout={loadout}

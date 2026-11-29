@@ -24,6 +24,8 @@ There's no server and no account: your inventory and settings are saved in your 
   and get an ordered list of dishes to cook from what you own. Armor you own skips climate and shock targets.
 - **Armor upgrade hold.** Mark your armor and the level you're aiming for, and the ingredients the Great Fairies
   will need are kept out of every recipe.
+- **Cook to sell.** What to cook from your spare ingredients for the most rupees, using the game's sale-price
+  formula. You can keep ingredients out of the sale, and keep what your cooking plan needs.
 - **"I cooked this"** takes the ingredients out of your inventory, with undo.
 - Results recompute automatically in a Web Worker. Light and dark themes, keyboard accessible, works at phone widths.
 
@@ -48,7 +50,7 @@ npm run preview    # serve the build at http://127.0.0.1:4173/simmer-of-the-wild
 ```
 
 - `src/engine/`: pure TypeScript game logic. Ingredient data, `cook()` (the game's formulas), the optimizer,
-  the loadout planner and the armor hold. `cook.test.ts` ports the original's test cases, several verified in game.
+  the loadout planner, the armor hold and the sell planner. `cook.test.ts` ports the original's test cases, several verified in game.
 - `src/components/`: the React UI.
 - `research/`: sourced game data (loadouts, sell prices, armor upgrades, Ancient Tech Lab) with citations.
 
