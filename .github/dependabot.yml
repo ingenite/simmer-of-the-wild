@@ -8,6 +8,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # typescript-eslint 8 supports TypeScript <6.1 only. Remove once its peer range allows newer.
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
     groups:
       toolchain:
         patterns:
