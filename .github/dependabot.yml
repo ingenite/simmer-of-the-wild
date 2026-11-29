@@ -1,13 +1,26 @@
 version: 2
 updates:
+  # Packages that pin each other through peer dependencies are grouped, majors included, so a bump
+  # can't land one half of a pair (vitest without vite, react without react-dom) and fail `npm ci`.
+  # Each group is listed twice: once for version updates and once for security updates.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      toolchain:
+        patterns: ['vite', 'vitest', '@vitest/*', '@vitejs/*', 'esbuild', 'typescript']
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
       minor-and-patch:
         update-types: [minor, patch]
+      toolchain-security:
+        applies-to: security-updates
+        patterns: ['vite', 'vitest', '@vitest/*', '@vitejs/*', 'esbuild', 'tinypool', 'rollup', 'rolldown']
+      react-security:
+        applies-to: security-updates
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
   - package-ecosystem: github-actions
     directory: /
     schedule:

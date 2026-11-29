@@ -39,7 +39,7 @@ selected, and the engine checks the cooked dish against it too. There's no Cook 
 
 ## Development
 
-Requires Node.js 20 or newer.
+Requires Node.js 20.19 or newer.
 
 ```sh
 npm install
