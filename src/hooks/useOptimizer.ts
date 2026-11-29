@@ -31,19 +31,29 @@ export type OptimizerState<O = Outcome> =
  * Re-runs the optimizer in a Web Worker whenever inventory or settings change.
  * A newer request always wins: a stale in-flight job is cancelled, never shown.
  */
-export function useOptimizer<T extends Task>(task: T, inv: Inventory, settings: Settings, enabled: boolean, input?: Inputs[T]): OptimizerState<Outcomes[T]> {
+export function useOptimizer<T extends Task>(
+  task: T,
+  inv: Inventory,
+  settings: Settings,
+  enabled: boolean,
+  input?: Inputs[T],
+): OptimizerState<Outcomes[T]> {
   const [state, setState] = useState<OptimizerState<Outcomes[T]>>({ status: 'idle' });
   const worker = useRef<Worker | null>(null);
   const jobId = useRef(0);
   const busy = useRef(false);
 
+  // Going idle when disabled is adjusted during render, not in the effect, to skip an extra render pass.
+  const [wasEnabled, setWasEnabled] = useState(enabled);
+  if (enabled !== wasEnabled) {
+    setWasEnabled(enabled);
+    if (!enabled) setState({ status: 'idle' });
+  }
+
   useEffect(() => () => worker.current?.terminate(), []);
 
   useEffect(() => {
-    if (!enabled) {
-      setState({ status: 'idle' });
-      return;
-    }
+    if (!enabled) return;
     const id = ++jobId.current;
     const timer = setTimeout(() => {
       if (busy.current && worker.current) {
@@ -53,11 +63,18 @@ export function useOptimizer<T extends Task>(task: T, inv: Inventory, settings: 
       if (!worker.current) worker.current = spawn();
       const w = worker.current;
       busy.current = true;
-      setState((s) => ({ status: 'running', previous: s.status === 'done' ? s.outcome : s.status === 'running' ? s.previous : undefined }));
+      setState((s) => ({
+        status: 'running',
+        previous: s.status === 'done' ? s.outcome : s.status === 'running' ? s.previous : undefined,
+      }));
       w.onmessage = (e: MessageEvent<{ id: number; outcome?: Outcomes[T]; error?: string }>) => {
         if (e.data.id !== jobId.current) return;
         busy.current = false;
-        setState(e.data.outcome ? { status: 'done', outcome: e.data.outcome } : { status: 'error', message: e.data.error ?? 'Unknown error' });
+        setState(
+          e.data.outcome
+            ? { status: 'done', outcome: e.data.outcome }
+            : { status: 'error', message: e.data.error ?? 'Unknown error' },
+        );
       };
       w.onerror = (e) => {
         busy.current = false;

@@ -78,7 +78,13 @@ function TargetRow({
   const label = KIND_META[t.kind].label;
   return (
     <li className={`target${open ? ' is-open' : ''}`} style={{ '--tone': `var(--k-${t.kind})` } as React.CSSProperties}>
-      <button type="button" className="target-head" aria-expanded={open} onClick={onToggle} title={open ? 'Close' : `Edit ${label}`}>
+      <button
+        type="button"
+        className="target-head"
+        aria-expanded={open}
+        onClick={onToggle}
+        title={open ? 'Close' : `Edit ${label}`}
+      >
         <KindIcon kind={t.kind} size={16} />
         <span className="target-name">
           <strong>{label}</strong> ×{t.count}
@@ -92,16 +98,37 @@ function TargetRow({
         <div className="target-edit">
           <div className="target-field">
             <span>Keep</span>
-            <Stepper label={`${label} dishes to keep`} value={t.count} min={0} max={30} size="sm" onChange={(count) => onChange({ ...t, count })} />
+            <Stepper
+              label={`${label} dishes to keep`}
+              value={t.count}
+              min={0}
+              max={30}
+              size="sm"
+              onChange={(count) => onChange({ ...t, count })}
+            />
           </div>
           <div className="target-field">
             <span>On hand</span>
-            <Stepper label={`${label} dishes on hand`} value={t.have} min={0} max={99} size="sm" onChange={(have) => onChange({ ...t, have })} />
+            <Stepper
+              label={`${label} dishes on hand`}
+              value={t.have}
+              min={0}
+              max={99}
+              size="sm"
+              onChange={(have) => onChange({ ...t, have })}
+            />
           </div>
           {isTimed(t.kind) && (
             <div className="target-field">
               <span>Min level</span>
-              <Stepper label={`minimum ${label} level`} value={t.minLevel ?? 1} min={1} max={MAX_POTENCY[t.kind]} size="sm" onChange={(minLevel) => onChange({ ...t, minLevel })} />
+              <Stepper
+                label={`minimum ${label} level`}
+                value={t.minLevel ?? 1}
+                min={1}
+                max={MAX_POTENCY[t.kind]}
+                size="sm"
+                onChange={(minLevel) => onChange({ ...t, minLevel })}
+              />
             </div>
           )}
           {t.kind === 'hearty' && (
@@ -257,7 +284,9 @@ export function Plan({
         </select>
       </label>
       {preset && <p className="hint">{preset.stage}</p>}
-      {preset?.eatBeforeOnly && <p className="hint plan-warn">Nothing can be carried in: eat these right before you enter.</p>}
+      {preset?.eatBeforeOnly && (
+        <p className="hint plan-warn">Nothing can be carried in: eat these right before you enter.</p>
+      )}
 
       <section aria-label="Dishes to cook" className={running ? 'results is-stale' : 'results'} aria-busy={running}>
         {!hasInventory ? (
@@ -273,18 +302,32 @@ export function Plan({
           <>
             <p className="meta">
               {dishes === 0 ? 'Nothing to cook' : `${dishes} dish${dishes === 1 ? '' : 'es'} to cook, in this order`}
-              {short > 0 && ` · ${short} target${short === 1 ? '' : 's'} can't be filled`} · {Math.max(1, Math.round(fresh.ms))} ms
+              {short > 0 && ` · ${short} target${short === 1 ? '' : 's'} can't be filled`} ·{' '}
+              {Math.max(1, Math.round(fresh.ms))} ms
             </p>
             {groups.length > 0 ? (
               <ol className="suggestions">
                 {groups.map(({ step, times }, i) => (
-                  <StepRow key={i} step={step} times={times} target={loadout.targets[step.target]} settings={settings} onCook={onCook} />
+                  <StepRow
+                    key={i}
+                    step={step}
+                    times={times}
+                    target={loadout.targets[step.target]}
+                    settings={settings}
+                    onCook={onCook}
+                  />
                 ))}
               </ol>
             ) : (
               <div className="empty">
-                <p className="empty-title">{short > 0 ? 'Nothing you can cook toward this loadout' : 'Loadout stocked'}</p>
-                <p>{short > 0 ? 'Gather more ingredients, or lower the targets below.' : 'You have everything this loadout asks for.'}</p>
+                <p className="empty-title">
+                  {short > 0 ? 'Nothing you can cook toward this loadout' : 'Loadout stocked'}
+                </p>
+                <p>
+                  {short > 0
+                    ? 'Gather more ingredients, or lower the targets below.'
+                    : 'You have everything this loadout asks for.'}
+                </p>
               </div>
             )}
           </>
@@ -355,7 +398,9 @@ export function Plan({
             </div>
           ))}
         </div>
-        <p className="hint">Snowquill and Flamebreaker are assumed to give one resistance level per piece (unverified).</p>
+        <p className="hint">
+          Snowquill and Flamebreaker are assumed to give one resistance level per piece (unverified).
+        </p>
       </details>
     </div>
   );

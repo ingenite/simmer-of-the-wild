@@ -57,13 +57,11 @@ export function scoreMeal(meal: Meal, s: Settings): number {
 
 /** Weakest first for heal/stamina effects, strongest first for timed buffs. */
 const byKind = (kind: Kind) =>
-  isTimed(kind)
-    ? (a: Ingredient, b: Ingredient) => b.rank - a.rank
-    : (a: Ingredient, b: Ingredient) => a.rank - b.rank;
+  isTimed(kind) ? (a: Ingredient, b: Ingredient) => b.rank - a.rank : (a: Ingredient, b: Ingredient) => a.rank - b.rank;
 const worst = (a: Ingredient, b: Ingredient) => a.rank - b.rank;
 const lowestValue = (a: Ingredient, b: Ingredient) => a.value - b.value || a.rank - b.rank;
 
-const repeat = <T,>(x: T, n: number): T[] => Array.from({ length: Math.max(0, n) }, () => x);
+const repeat = <T>(x: T, n: number): T[] => Array.from({ length: Math.max(0, n) }, () => x);
 
 /**
  * Narrows the inventory to the ingredients worth trying, returning one candidate
@@ -81,7 +79,12 @@ export function candidates(inv: Inventory, kind: Kind, mode: Mode, useSpecial: b
   const heartsWasteful = new Map<number, Ingredient[]>();
   const monster = { horn: [] as Ingredient[], fang: [] as Ingredient[], guts: [] as Ingredient[] };
   const monsterAll: Ingredient[] = [];
-  const dragons = { scale: [] as Ingredient[], claw: [] as Ingredient[], dragonFang: [] as Ingredient[], dragonHorn: [] as Ingredient[] };
+  const dragons = {
+    scale: [] as Ingredient[],
+    claw: [] as Ingredient[],
+    dragonFang: [] as Ingredient[],
+    dragonHorn: [] as Ingredient[],
+  };
   const dragonsWasteful: Ingredient[] = [];
   const stars: Ingredient[] = [];
 
@@ -301,7 +304,14 @@ export function optimize(inv: Inventory, s: Settings): Outcome {
         const rarity = Object.entries(recipe).reduce((acc, [id, n]) => acc + n / (inv[id] || 1), 0);
         const heartsWhole =
           dish.type !== 'tonic' && dish.meal.hearts.type === 'restores' ? dish.meal.hearts.quarters >> 2 : 0;
-        return { recipe, dish, score: tier.score, rarity, rarityLabel: rarityLabel(rarity), tiebreak: heartsWhole - rarity };
+        return {
+          recipe,
+          dish,
+          score: tier.score,
+          rarity,
+          rarityLabel: rarityLabel(rarity),
+          tiebreak: heartsWhole - rarity,
+        };
       })
       .sort((x, y) => y.tiebreak - x.tiebreak);
     for (const { tiebreak: _t, ...r } of ranked) {
@@ -338,7 +348,6 @@ export function suggest(inv: Inventory, s: Settings): SuggestOutcome {
   return { suggestions, count, ms: performance.now() - t0 };
 }
 
-export const sortRecipe = (r: Recipe) =>
-  Object.entries(r).sort(([a], [b]) => BY_ID[a].rank - BY_ID[b].rank);
+export const sortRecipe = (r: Recipe) => Object.entries(r).sort(([a], [b]) => BY_ID[a].rank - BY_ID[b].rank);
 
 export type { Algo };

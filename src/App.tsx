@@ -50,7 +50,8 @@ const isResultsView = (v: unknown): v is ResultsView => v === 'effect' || v === 
 
 /** Kept out of the sale until the user says otherwise: fairies revive, dragon parts and stars make critical cooks. */
 const DEFAULT_SELL_KEEP = INGREDIENTS.filter((i) => i.category === 'fairy' || i.category === 'dragon').map((i) => i.id);
-const isIdList = (v: unknown): v is string[] => Array.isArray(v) && v.every((id) => typeof id === 'string' && !!BY_ID[id]);
+const isIdList = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((id) => typeof id === 'string' && !!BY_ID[id]);
 
 const isCount = (n: unknown, max = 99) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
 const isLoadout = (v: unknown): v is Loadout => {
@@ -76,11 +77,20 @@ const isArmor = (v: unknown): v is ArmorState =>
   typeof v === 'object' &&
   !Array.isArray(v) &&
   Object.entries(v).every(
-    ([id, e]) => isArmorId(id) && !!e && isCount((e as ArmorEntry).level, MAX_LEVEL) && isCount((e as ArmorEntry).goal, MAX_LEVEL) && (e as ArmorEntry).goal >= (e as ArmorEntry).level,
+    ([id, e]) =>
+      isArmorId(id) &&
+      !!e &&
+      isCount((e as ArmorEntry).level, MAX_LEVEL) &&
+      isCount((e as ArmorEntry).goal, MAX_LEVEL) &&
+      (e as ArmorEntry).goal >= (e as ArmorEntry).level,
   );
 /** Owned armor used to be a list of piece ids, before upgrade levels were tracked. */
 const migrateArmor = (v: unknown): ArmorState | undefined =>
-  Array.isArray(v) ? Object.fromEntries(v.filter((id) => typeof id === 'string' && isArmorId(id)).map((id) => [id, { level: 0, goal: 0 }])) : undefined;
+  Array.isArray(v)
+    ? Object.fromEntries(
+        v.filter((id) => typeof id === 'string' && isArmorId(id)).map((id) => [id, { level: 0, goal: 0 }]),
+      )
+    : undefined;
 
 type Undo = { before: Inv; loadoutBefore?: Loadout; armorBefore?: ArmorState; message: ReactNode };
 
@@ -91,9 +101,17 @@ export default function App() {
   const [view, setView] = usePersistentState<ResultsView>('results-view', 'effect', isResultsView);
   const [loadout, setLoadout] = usePersistentState<Loadout>('loadout', loadoutFromPreset(PRESETS[0].id), isLoadout);
   const [armor, setArmor] = usePersistentState<ArmorState>('armor', {}, isArmor, migrateArmor);
-  const [holdOn, setHoldOn] = usePersistentState<boolean>('armor-hold', true, (v): v is boolean => typeof v === 'boolean');
+  const [holdOn, setHoldOn] = usePersistentState<boolean>(
+    'armor-hold',
+    true,
+    (v): v is boolean => typeof v === 'boolean',
+  );
   const [sellKeep, setSellKeep] = usePersistentState<string[]>('sell-keep', DEFAULT_SELL_KEEP, isIdList);
-  const [sellReserve, setSellReserve] = usePersistentState<boolean>('sell-reserve', true, (v): v is boolean => typeof v === 'boolean');
+  const [sellReserve, setSellReserve] = usePersistentState<boolean>(
+    'sell-reserve',
+    true,
+    (v): v is boolean => typeof v === 'boolean',
+  );
   const [undo, setUndo] = useState<Undo | null>(null);
 
   useEffect(() => {
@@ -121,11 +139,17 @@ export default function App() {
   );
 
   // Only owned ingredients matter to the optimizer; a stable object avoids needless re-runs.
-  const owned = useMemo(() => Object.fromEntries(Object.entries(inventory).filter(([id, n]) => n > 0 && BY_ID[id])), [inventory]);
+  const owned = useMemo(
+    () => Object.fromEntries(Object.entries(inventory).filter(([id, n]) => n > 0 && BY_ID[id])),
+    [inventory],
+  );
   const hasInventory = Object.keys(owned).length > 0;
   // Ingredients saved for armor upgrades are held back: the optimizer only sees what's left.
   const needs = useMemo(() => materialsNeeded(armor), [armor]);
-  const { available, held } = useMemo(() => (holdOn ? withhold(owned, needs) : { available: owned, held: {} }), [owned, needs, holdOn]);
+  const { available, held } = useMemo(
+    () => (holdOn ? withhold(owned, needs) : { available: owned, held: {} }),
+    [owned, needs, holdOn],
+  );
   const state = useOptimizer('optimize', available, settings, hasInventory && view === 'effect');
   // The selected effect doesn't change the per-effect overview, so it doesn't trigger a re-run.
   const { mode, useSpecial, algo, maxHearts, maxStamina } = settings;
@@ -135,9 +159,15 @@ export default function App() {
   );
   const overview = useOptimizer('suggest', available, overviewSettings, hasInventory && view === 'all');
   const ownedArmor = useMemo(() => Object.keys(armor), [armor]);
-  const planInput = useMemo<PlanInput>(() => ({ targets: loadout.targets, armor: ownedArmor }), [loadout.targets, ownedArmor]);
+  const planInput = useMemo<PlanInput>(
+    () => ({ targets: loadout.targets, armor: ownedArmor }),
+    [loadout.targets, ownedArmor],
+  );
   const planned = useOptimizer('plan', available, overviewSettings, hasInventory && view === 'plan', planInput);
-  const sellInput = useMemo<SellInput>(() => ({ keep: sellKeep, plan: sellReserve ? planInput : null }), [sellKeep, sellReserve, planInput]);
+  const sellInput = useMemo<SellInput>(
+    () => ({ keep: sellKeep, plan: sellReserve ? planInput : null }),
+    [sellKeep, sellReserve, planInput],
+  );
   const forSale = useOptimizer('sell', available, overviewSettings, hasInventory && view === 'sell', sellInput);
 
   const openEffect = (k: Kind) => {
@@ -199,7 +229,10 @@ export default function App() {
     const before = inventory;
     const loadoutBefore = planTarget === undefined ? undefined : loadout;
     if (planTarget !== undefined) {
-      setLoadout((l) => ({ ...l, targets: l.targets.map((t, i) => (i === planTarget ? { ...t, have: t.have + 1 } : t)) }));
+      setLoadout((l) => ({
+        ...l,
+        targets: l.targets.map((t, i) => (i === planTarget ? { ...t, have: t.have + 1 } : t)),
+      }));
     }
     setInventory((inv) => take(inv, Object.entries(recipe)));
     const label = Object.entries(recipe)
@@ -231,7 +264,13 @@ export default function App() {
             <p>Breath of the Wild cooking optimizer · runs entirely on your device</p>
           </div>
         </div>
-        <button type="button" className="icon-btn theme" onClick={() => setTheme(nextTheme)} title={`Theme: ${theme} (click for ${nextTheme})`} aria-label={`Theme: ${theme}. Switch to ${nextTheme}`}>
+        <button
+          type="button"
+          className="icon-btn theme"
+          onClick={() => setTheme(nextTheme)}
+          title={`Theme: ${theme} (click for ${nextTheme})`}
+          aria-label={`Theme: ${theme}. Switch to ${nextTheme}`}
+        >
           <ThemeIcon size={18} />
         </button>
       </header>
@@ -283,7 +322,11 @@ export default function App() {
                   value={settings.algo}
                   onChange={(v) => update('algo', v)}
                   options={[
-                    { value: 'balanced', label: 'Power, then thrift', title: 'Max level, sensible duration, fewer ingredients' },
+                    {
+                      value: 'balanced',
+                      label: 'Power, then thrift',
+                      title: 'Max level, sensible duration, fewer ingredients',
+                    },
                     { value: 'maximize', label: 'Power, then duration', title: 'Max level, longest duration' },
                   ]}
                 />
@@ -298,7 +341,14 @@ export default function App() {
           <section className="panel stats-panel" aria-label="Link's stats">
             <div className="link-stat">
               <span className="field-label">Heart containers</span>
-              <Stepper label="heart containers" value={settings.maxHearts} min={3} max={30} onChange={(v) => update('maxHearts', v)} size="sm" />
+              <Stepper
+                label="heart containers"
+                value={settings.maxHearts}
+                min={3}
+                max={30}
+                onChange={(v) => update('maxHearts', v)}
+                size="sm"
+              />
               <HeartRow quarters={settings.maxHearts * 4} />
             </div>
             <div className="link-stat">
@@ -316,19 +366,38 @@ export default function App() {
             </div>
           </section>
 
-          <ArmorHold armor={armor} onArmor={setArmor} holdOn={holdOn} onHoldOn={setHoldOn} needs={needs} inventory={owned} held={held} onUpgrade={upgraded} />
+          <ArmorHold
+            armor={armor}
+            onArmor={setArmor}
+            holdOn={holdOn}
+            onHoldOn={setHoldOn}
+            needs={needs}
+            inventory={owned}
+            held={held}
+            onUpgrade={upgraded}
+          />
 
           <section className="panel results-panel" aria-labelledby="results-title">
             <div className="results-head">
               <h2 className="panel-title" id="results-title">
-                {view === 'all' ? 'Best per effect' : view === 'plan' ? 'Cooking plan' : view === 'sell' ? 'Cook to sell' : 'Best recipes'}
+                {view === 'all'
+                  ? 'Best per effect'
+                  : view === 'plan'
+                    ? 'Cooking plan'
+                    : view === 'sell'
+                      ? 'Cook to sell'
+                      : 'Best recipes'}
               </h2>
               <Segmented<ResultsView>
                 label="Show"
                 value={view}
                 onChange={setView}
                 options={[
-                  { value: 'effect', label: KIND_META[settings.kind].label, title: 'Top 3 recipes for the selected effect' },
+                  {
+                    value: 'effect',
+                    label: KIND_META[settings.kind].label,
+                    title: 'Top 3 recipes for the selected effect',
+                  },
                   { value: 'all', label: 'All effects', title: 'The best recipe for every effect' },
                   { value: 'plan', label: 'Plan', title: 'What to cook to fill a loadout' },
                   { value: 'sell', label: 'Sell', title: 'What to cook and sell for the most rupees' },
@@ -359,23 +428,38 @@ export default function App() {
                 onCook={cooked}
               />
             ) : view === 'all' ? (
-              <Suggestions state={overview} settings={settings} hasInventory={hasInventory} onOpen={openEffect} onCook={cooked} />
+              <Suggestions
+                state={overview}
+                settings={settings}
+                hasInventory={hasInventory}
+                onOpen={openEffect}
+                onCook={cooked}
+              />
             ) : (
               <Results state={state} settings={settings} hasInventory={hasInventory} onCook={cooked} />
             )}
           </section>
         </aside>
 
-        <Inventory inventory={inventory} kind={settings.kind} held={held} needs={holdOn ? needs : []} onSet={setCount} onClear={() => setInventory({})} />
+        <Inventory
+          inventory={inventory}
+          kind={settings.kind}
+          held={held}
+          needs={holdOn ? needs : []}
+          onSet={setCount}
+          onClear={() => setInventory({})}
+        />
       </main>
 
       <footer className="site-footer">
         <p>
-          Unofficial fan project, not affiliated with or endorsed by Nintendo. <i>The Legend of Zelda: Breath of the Wild</i> is a trademark of Nintendo.
+          Unofficial fan project, not affiliated with or endorsed by Nintendo.{' '}
+          <i>The Legend of Zelda: Breath of the Wild</i> is a trademark of Nintendo.
         </p>
         <p>
-          Cooking rules re-implemented from <a href="https://github.com/SGrondin/botwr">SGrondin/botwr</a> (botwcooking.com).{' '}
-          <a href="https://github.com/ingenite/simmer-of-the-wild">Source and credits</a> · MIT license
+          Cooking rules re-implemented from <a href="https://github.com/SGrondin/botwr">SGrondin/botwr</a>{' '}
+          (botwcooking.com). <a href="https://github.com/ingenite/simmer-of-the-wild">Source and credits</a> · MIT
+          license
         </p>
       </footer>
 

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ARMOR_GROUPS, ARMOR_PIECES, materialsNeeded, OTHER_MATERIALS, upgradeCost, withhold, PIECE_BY_ID } from './armor';
+import {
+  ARMOR_GROUPS,
+  ARMOR_PIECES,
+  materialsNeeded,
+  OTHER_MATERIALS,
+  upgradeCost,
+  withhold,
+  PIECE_BY_ID,
+} from './armor';
 import { BY_ID } from './data';
 import { ARMOR_IDS } from './loadouts';
 import researchJson from '../../research/armor-upgrades.json?raw';
@@ -28,7 +36,8 @@ describe('armor data', () => {
 
   it('knows every material, as an ingredient or a non-cooking material', () => {
     expect(Object.keys(OTHER_MATERIALS).sort()).toEqual(Object.keys(research.materialsNotInDataTs).sort());
-    for (const p of ARMOR_PIECES) for (const tier of p.tiers) for (const [id] of tier) expect(BY_ID[id] || OTHER_MATERIALS[id], id).toBeTruthy();
+    for (const p of ARMOR_PIECES)
+      for (const tier of p.tiers) for (const [id] of tier) expect(BY_ID[id] || OTHER_MATERIALS[id], id).toBeTruthy();
   });
 
   it('covers the cooking plan armor that can be upgraded', () => {
@@ -76,8 +85,8 @@ describe('armor hold', () => {
 
   it('holds back up to the amount needed and leaves the rest to cook', () => {
     const needs = materialsNeeded({ 'flamebreaker-helm': { level: 0, goal: 2 } });
-    const { available, held } = withhold({ 'fireproof-lizard': 6, 'moblin-horn': 1, apple: 3 }, needs);
+    const { available, held } = withhold({ 'fireproof-lizard': 6, 'moblin-horn': 1, 'apple': 3 }, needs);
     expect(held).toEqual({ 'fireproof-lizard': 4, 'moblin-horn': 1 });
-    expect(available).toEqual({ 'fireproof-lizard': 2, apple: 3 });
+    expect(available).toEqual({ 'fireproof-lizard': 2, 'apple': 3 });
   });
 });

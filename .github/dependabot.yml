@@ -10,7 +10,20 @@ updates:
     open-pull-requests-limit: 5
     groups:
       toolchain:
-        patterns: ['vite', 'vitest', '@vitest/*', '@vitejs/*', 'esbuild', 'typescript']
+        patterns:
+          - 'vite'
+          - 'vitest'
+          - '@vitest/*'
+          - '@vitejs/*'
+          - 'esbuild'
+          - 'typescript'
+          - 'eslint'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - 'eslint-plugin-react-hooks'
+          - 'eslint-config-prettier'
+          - 'globals'
+          - 'prettier'
       react:
         patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
       minor-and-patch:

@@ -9,7 +9,7 @@ Enter what's in your pouch, pick an effect, and the best recipes update instantl
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 > Unofficial fan project. Not affiliated with, endorsed by, or sponsored by Nintendo.
-> *The Legend of Zelda: Breath of the Wild* is a trademark of Nintendo.
+> _The Legend of Zelda: Breath of the Wild_ is a trademark of Nintendo.
 
 It's a TypeScript rebuild of the optimizer behind [botwcooking.com](https://botwcooking.com/)
 ([SGrondin/botwr](https://github.com/SGrondin/botwr)), with a modernized interface and a few new tools.

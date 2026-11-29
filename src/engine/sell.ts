@@ -125,7 +125,12 @@ function slotOf(i: Ingredient): Slot | null {
   }
 }
 
-const potPrice = (pot: Unit[]) => formula(pot.length, pot.reduce((a, u) => a + u.sell, 0), pot.reduce((a, u) => a + u.buy, 0));
+const potPrice = (pot: Unit[]) =>
+  formula(
+    pot.length,
+    pot.reduce((a, u) => a + u.sell, 0),
+    pot.reduce((a, u) => a + u.buy, 0),
+  );
 const valid = (pot: Unit[], spec: PoolSpec) => spec.anchors.every((s) => pot.some((u) => u.slot === s));
 const byValueDesc = (a: Unit, b: Unit) => b.sell - a.sell || a.id.localeCompare(b.id);
 
@@ -173,10 +178,18 @@ function pack(units: Unit[], spec: PoolSpec, raw: Unit[]): { pots: Unit[][]; raw
   // The smallest pot has the lowest multiplier, so it takes the cheapest units.
   const asc = [...units].sort((a, b) => -byValueDesc(a, b));
   const last = pots.length - 1;
-  for (const s of spec.anchors) pots[last].push(asc.splice(asc.findIndex((u) => u.slot === s), 1)[0]);
+  for (const s of spec.anchors)
+    pots[last].push(
+      asc.splice(
+        asc.findIndex((u) => u.slot === s),
+        1,
+      )[0],
+    );
   while (pots[last].length < caps[last]) {
     // Keep enough anchors for the other pots.
-    const i = asc.findIndex((u) => !spec.anchors.includes(u.slot) || asc.filter((v) => v.slot === u.slot).length > last);
+    const i = asc.findIndex(
+      (u) => !spec.anchors.includes(u.slot) || asc.filter((v) => v.slot === u.slot).length > last,
+    );
     pots[last].push(asc.splice(i, 1)[0]);
   }
   // Fill the full pots from the most valuable down, so identical pots come out together. Pointers
@@ -267,7 +280,14 @@ function improve(pots: Unit[][], spec: PoolSpec, ejected: Unit[]): Unit[] {
       if (best.mask === 0) continue;
       pots[i] = pot.filter((_, x) => !(best.mask & (1 << x)));
       prices[i] = pots[i].length ? potPrice(pots[i]) : 0;
-      ejected.push(...scatterOut(pot.filter((_, x) => best.mask & (1 << x)), spec, pots, prices));
+      ejected.push(
+        ...scatterOut(
+          pot.filter((_, x) => best.mask & (1 << x)),
+          spec,
+          pots,
+          prices,
+        ),
+      );
       changed = true;
     }
     // Move a unit into a pot with room. If what's left behind can't cook, it sells on its own.
@@ -422,12 +442,21 @@ export function sellPlan(inv: Inventory, settings: Settings, input: SellInput): 
       const key = recipeKey(recipe);
       const found = dishes.get(key);
       if (found) found.times++;
-      else dishes.set(key, { recipe, type: spec.type, price: potPrice(pot), raw: pot.reduce((a, u) => a + u.sell, 0), times: 1 });
+      else
+        dishes.set(key, {
+          recipe,
+          type: spec.type,
+          price: potPrice(pot),
+          raw: pot.reduce((a, u) => a + u.sell, 0),
+          times: 1,
+        });
     }
   }
 
   const sortedDishes = [...dishes.values()].sort((a, b) => b.price - a.price || b.times - a.times);
-  const raw = [...rawCounts].map(([id, n]) => ({ id, n, price: sellPrice(id) })).sort((a, b) => b.price * b.n - a.price * a.n);
+  const raw = [...rawCounts]
+    .map(([id, n]) => ({ id, n, price: sellPrice(id) }))
+    .sort((a, b) => b.price * b.n - a.price * a.n);
   const total = sortedDishes.reduce((a, d) => a + d.price * d.times, 0) + raw.reduce((a, r) => a + r.price * r.n, 0);
   return { dishes: sortedDishes, raw, reserved, total, rawTotal, ms: performance.now() - t0 };
 }

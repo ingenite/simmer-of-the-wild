@@ -12,7 +12,8 @@ export function summary(kind: Kind, meal: Meal, s: Settings): string {
   const h = meal.hearts;
   const st = meal.stamina;
   if (meal.effect) return `Lv ${meal.effect.potency} · ${fmtDuration(meal.effect.duration)}`;
-  if (kind === 'hearty' && h.type === 'fullPlus') return `Full + ${Math.min(h.bonus, GAME_MAX_HEARTS - s.maxHearts)} hearts`;
+  if (kind === 'hearty' && h.type === 'fullPlus')
+    return `Full + ${Math.min(h.bonus, GAME_MAX_HEARTS - s.maxHearts)} hearts`;
   if (kind === 'energizing' && st.type === 'restores') return fmtWheels(Math.min(st.potency, s.maxStamina));
   if (kind === 'enduring' && st.type === 'fullPlus') return `Full + ${fmtWheels(Math.min(st.potency, 10))}`;
   if (h.type === 'restores') return `${fmtHearts(Math.min(h.quarters, s.maxHearts * 4))} hearts`;
@@ -36,7 +37,12 @@ function Row({
   const items = sortRecipe(recipe);
   return (
     <li className="suggestion" style={{ '--tone': `var(--k-${kind})` } as React.CSSProperties}>
-      <button type="button" className="suggestion-main" onClick={() => onOpen(kind)} title={`See the top ${KIND_META[kind].label} recipes`}>
+      <button
+        type="button"
+        className="suggestion-main"
+        onClick={() => onOpen(kind)}
+        title={`See the top ${KIND_META[kind].label} recipes`}
+      >
         <span className="suggestion-icon">
           <KindIcon kind={kind} size={18} />
         </span>
@@ -58,7 +64,12 @@ function Row({
           </span>
         </span>
       </button>
-      <button type="button" className="btn btn-ghost suggestion-cook" onClick={() => onCook(recipe)} title="I cooked this: take the ingredients out of the inventory">
+      <button
+        type="button"
+        className="btn btn-ghost suggestion-cook"
+        onClick={() => onCook(recipe)}
+        title="I cooked this: take the ingredients out of the inventory"
+      >
         Cooked
       </button>
     </li>
@@ -92,7 +103,9 @@ export function Suggestions({
   const running = state.status === 'running';
   if (!outcome) return <div className="empty">Cooking…</div>;
 
-  const possible = outcome.suggestions.filter((s): s is Suggestion & { result: NonNullable<Suggestion['result']> } => s.result !== null);
+  const possible = outcome.suggestions.filter(
+    (s): s is Suggestion & { result: NonNullable<Suggestion['result']> } => s.result !== null,
+  );
   const impossible = outcome.suggestions.filter((s) => s.result === null);
   return (
     <div className={running ? 'results is-stale' : 'results'} aria-busy={running}>

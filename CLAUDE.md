@@ -16,9 +16,11 @@ npx vitest run -t "honors the Meals"         # run a single test by name
 npx tsc -b                                   # type-check (strict, noUnusedLocals/Parameters)
 npm run build                                # tsc -b && vite build -> dist/
 npm run preview                              # serve dist/ on 127.0.0.1:4173/simmer-of-the-wild/
+npm run lint                                 # ESLint (typescript-eslint + react-hooks), eslint.config.js
+npm run format                               # Prettier --write; CI runs `npm run format:check`
 ```
 
-There is no linter or formatter configured.
+CI runs lint, format check, tests and build in the "Test and build" job (the ruleset requires that job name). Prettier is set to 120 columns and single quotes. One-row-per-entry data tables (`ARMOR_PIECES`, `GAME_ORDER_NAMES`, `ARMOR_SETS`, `PRESETS`) are `// prettier-ignore` so they stay diffable against `research/`.
 
 ## Architecture
 
@@ -30,8 +32,8 @@ There is no linter or formatter configured.
   1. `candidates()` prunes the inventory into a meal pool and an elixir pool. It caps copies per ingredient and keeps only the best fillers, dragon parts and monster parts, which keeps the search small. This is a close port of the original's `filter`, quirks included.
   2. `forEachCombination()` enumerates every multiset of 1–5 ingredients from each pool.
   3. `scoreMeal()` scores each dish. It keeps the top 3 distinct score tiers, breaks ties by `rarity` (the sum of used/owned, so recipes that use less of your stash win), and returns 3 results.
-  The Meals/Elixirs/Both `mode` is enforced twice: in candidate selection, and again on the cooked dish through `matchesMode()`. Keep both. A broken Meals/Elixirs toggle was the main bug in the original site.
-  `suggest()` runs `optimize()` once per effect (`KINDS` in `types.ts`) and returns each effect's top result, for the "All effects" overview.
+     The Meals/Elixirs/Both `mode` is enforced twice: in candidate selection, and again on the cooked dish through `matchesMode()`. Keep both. A broken Meals/Elixirs toggle was the main bug in the original site.
+     `suggest()` runs `optimize()` once per effect (`KINDS` in `types.ts`) and returns each effect's top result, for the "All effects" overview.
 - `loadouts.ts`: preset loadouts (targets of `{kind, count, minLevel?, minBonusHearts?, skipIf?}`, in priority order) transcribed from `research/cooking-loadouts.json` (a test keeps them in sync), plus `ARMOR_SETS`, the armor whose ownership skips climate/shock targets.
 - `plan.ts`: `plan()` fills a loadout greedily. Targets are served in order from a simulated inventory, so earlier targets get first pick. A target with a threshold takes the qualifying dish with the fewest non-plain ingredients (stretches the count; no padding elixirs with monster parts); one without takes the optimizer's top dish (plain Hearts dishes try plain food first). Each target reports planned/need, armor skips, and shortfalls.
 - `armor.ts`: Great Fairy upgrade materials for 71 armor pieces (`ARMOR_PIECES`, transcribed from `research/armor-upgrades.json`; a test keeps them in sync), plus the armor hold. `materialsNeeded(armor)` sums the tiers from each owned piece's `level` up to its `goal`, and `withhold(inv, needs)` splits the inventory into `available` and `held`. App passes `available` to every optimizer task, so recipes, the overview and the plan never spend upgrade ingredients. Gems and flint (`OTHER_MATERIALS`) aren't ingredients, so they're listed but never tracked.

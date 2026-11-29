@@ -15,7 +15,9 @@ export const fmtHearts = (q: number) => {
 export const fmtWheels = (f: number) => {
   const whole = Math.floor(f / 5);
   const frac = ['', '⅕', '⅖', '⅗', '⅘'][f % 5];
-  return whole === 0 && frac ? `${frac} wheel` : `${whole}${frac} wheel${whole > 1 || (whole === 1 && frac) ? 's' : ''}`;
+  return whole === 0 && frac
+    ? `${frac} wheel`
+    : `${whole}${frac} wheel${whole > 1 || (whole === 1 && frac) ? 's' : ''}`;
 };
 
 export const fmtDuration = (s: number) => {
@@ -58,7 +60,11 @@ function Stats({ meal, settings }: { meal: Meal; settings: Settings }) {
       ),
       note: `${KIND_META[e.kind].label} Lv ${e.potency}${isMaxPotency(e) ? ' · max' : ''}`,
     });
-    rows.push({ label: 'Duration', value: <span className="mono">{fmtDuration(e.duration)}</span>, note: e.duration >= 1800 ? 'max' : undefined });
+    rows.push({
+      label: 'Duration',
+      value: <span className="mono">{fmtDuration(e.duration)}</span>,
+      note: e.duration >= 1800 ? 'max' : undefined,
+    });
   }
   return (
     <dl className="stats">
@@ -177,7 +183,9 @@ export function Results({
       </p>
       {outcome.results.length === 0 ? (
         <div className="empty">
-          <p className="empty-title">No {KIND_META[settings.kind].label.toLowerCase()} {what} possible</p>
+          <p className="empty-title">
+            No {KIND_META[settings.kind].label.toLowerCase()} {what} possible
+          </p>
           <p>
             {settings.mode !== 'both'
               ? `Try switching to ${settings.mode === 'meals' ? 'Elixirs or Both' : 'Meals or Both'}, or add more ingredients.`

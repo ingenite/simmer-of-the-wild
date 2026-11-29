@@ -14,10 +14,11 @@ export type Kind =
   | 'tough';
 
 /** Every effect, in the order the UI lists them. */
-export const KINDS: Kind[] = ['neutral', 'hearty', 'energizing', 'enduring', 'spicy', 'chilly', 'electro', 'fireproof', 'hasty', 'sneaky', 'mighty', 'tough'];
-
-/** Effects that grant a timed buff (and therefore have a duration). */
-export const TIMED_KINDS = [
+export const KINDS: Kind[] = [
+  'neutral',
+  'hearty',
+  'energizing',
+  'enduring',
   'spicy',
   'chilly',
   'electro',
@@ -26,7 +27,10 @@ export const TIMED_KINDS = [
   'sneaky',
   'mighty',
   'tough',
-] as const;
+];
+
+/** Effects that grant a timed buff (and therefore have a duration). */
+export const TIMED_KINDS = ['spicy', 'chilly', 'electro', 'fireproof', 'hasty', 'sneaky', 'mighty', 'tough'] as const;
 export type TimedKind = (typeof TIMED_KINDS)[number];
 
 export const isTimed = (k: Kind): k is TimedKind => (TIMED_KINDS as readonly string[]).includes(k);

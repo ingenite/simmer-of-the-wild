@@ -12,7 +12,8 @@ cooked (a screenshot helps). Use the **Bug report** issue template.
 1. Fork the repo and create a branch from `main`.
 2. `npm install`, then `npm run dev` to run the app at http://127.0.0.1:5173.
 3. Make your change. Keep it focused: one fix or feature per pull request.
-4. Run `npm test` and `npm run build` (the build includes the strict type-check). Both must pass.
+4. Run `npm run lint`, `npm run format:check`, `npm test` and `npm run build` (the build includes the strict
+   type-check). All must pass; `npm run format` fixes formatting.
 5. Open a pull request and fill in the template.
 
 All pull requests are reviewed and approved by the maintainer before merging, and CI must pass.
@@ -33,8 +34,10 @@ checks look stuck at first. Pull requests are squash-merged.
 
 ## Style
 
-There's no linter or formatter. Match the surrounding code: TypeScript strict mode, functional React
-components, and CSS variables in `src/styles.css` (check both light and dark themes and phone width).
+Formatting is [Prettier](https://prettier.io) (`npm run format`) and linting is [ESLint](https://eslint.org)
+(`npm run lint`), both checked in CI. Hand-aligned data tables are marked `// prettier-ignore`; keep new rows in
+the same one-row-per-entry shape. Beyond that, match the surrounding code: TypeScript strict mode, functional
+React components, and CSS variables in `src/styles.css` (check both light and dark themes and phone width).
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE) and that you
 will follow the [Code of Conduct](CODE_OF_CONDUCT.md).

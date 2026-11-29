@@ -53,12 +53,18 @@ const effect =
     durationNext: seconds,
   });
 
-const hearty = (name: string, emoji: string, q: number, bonus: number, category: Category = 'food') =>
-  ({ ...base(name, emoji, category, 'hearty', q), points: bonus });
-const energizing = (name: string, emoji: string, q: number, fifths: number, category: Category = 'food') =>
-  ({ ...base(name, emoji, category, 'energizing', q), points: fifths });
-const enduring = (name: string, emoji: string, q: number, quarters: number, category: Category = 'food') =>
-  ({ ...base(name, emoji, category, 'enduring', q), points: quarters });
+const hearty = (name: string, emoji: string, q: number, bonus: number, category: Category = 'food') => ({
+  ...base(name, emoji, category, 'hearty', q),
+  points: bonus,
+});
+const energizing = (name: string, emoji: string, q: number, fifths: number, category: Category = 'food') => ({
+  ...base(name, emoji, category, 'energizing', q),
+  points: fifths,
+});
+const enduring = (name: string, emoji: string, q: number, quarters: number, category: Category = 'food') => ({
+  ...base(name, emoji, category, 'enduring', q),
+  points: quarters,
+});
 
 const spicy = effect('spicy', 150);
 const chilly = effect('chilly', 150);
@@ -69,11 +75,7 @@ const sneaky = effect('sneaky', 120);
 const mighty = effect('mighty', 50);
 const tough = effect('tough', 50);
 
-const monster = (
-  name: string,
-  family: 'horn' | 'fang' | 'guts',
-  value: number,
-): Def => {
+const monster = (name: string, family: 'horn' | 'fang' | 'guts', value: number): Def => {
   const seconds = family === 'horn' ? 70 : family === 'fang' ? 110 : 190;
   return {
     ...base(name, family === 'guts' ? '🫀' : family === 'horn' ? '🦴' : '🦷', 'monster', 'neutral', 0),
@@ -260,12 +262,8 @@ const defs: Def[] = [
   // Dragon parts
   ...(['Dinraal', 'Naydra', 'Farosh'] as const).map((d) => dragon(`${d}'s Scale`, 'scale', 5, 90, 16)),
   ...(['Dinraal', 'Naydra', 'Farosh'] as const).map((d) => dragon(`${d}'s Claw`, 'claw', 8, 210, 18)),
-  ...(['Dinraal', 'Naydra', 'Farosh'] as const).map((d) =>
-    dragon(`Shard of ${d}'s Fang`, 'dragonFang', 10, 630, 20),
-  ),
-  ...(['Dinraal', 'Naydra', 'Farosh'] as const).map((d) =>
-    dragon(`Shard of ${d}'s Horn`, 'dragonHorn', 15, 1800, 26),
-  ),
+  ...(['Dinraal', 'Naydra', 'Farosh'] as const).map((d) => dragon(`Shard of ${d}'s Fang`, 'dragonFang', 10, 630, 20)),
+  ...(['Dinraal', 'Naydra', 'Farosh'] as const).map((d) => dragon(`Shard of ${d}'s Horn`, 'dragonHorn', 15, 1800, 26)),
 ];
 
 export const INGREDIENTS: Ingredient[] = defs.map((d, rank) => ({
@@ -278,6 +276,7 @@ export const INGREDIENTS: Ingredient[] = defs.map((d, rank) => ({
 export const BY_ID: Record<string, Ingredient> = Object.fromEntries(INGREDIENTS.map((i) => [i.id, i]));
 
 /** The order the in-game "Sort" button arranges materials (Breath of the Wild). */
+// prettier-ignore
 const GAME_ORDER_NAMES = [
   'Hearty Durian', 'Palm Fruit', 'Apple', 'Wildberry', 'Hydromelon', 'Spicy Pepper', 'Voltfruit',
   'Fleet-Lotus Seeds', 'Mighty Bananas', 'Big Hearty Truffle', 'Hearty Truffle', 'Hylian Shroom',
@@ -313,7 +312,7 @@ export const GAME_ORDER: Ingredient[] = GAME_ORDER_NAMES.map((name) => {
   return ing;
 });
 
-export const GROUPS:{ id: Group; label: string; description?: string }[] = [
+export const GROUPS: { id: Group; label: string; description?: string }[] = [
   { id: 'none', label: 'No effect', description: 'Hearts & filler' },
   { id: 'hearty', label: 'Hearty', description: 'Bonus hearts' },
   { id: 'energizing', label: 'Energizing', description: 'Restore stamina' },

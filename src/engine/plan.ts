@@ -1,7 +1,15 @@
 import { cook, type Meal } from './cook';
 import { BY_ID } from './data';
 import { skipReason, type TargetSpec } from './loadouts';
-import { candidates, forEachCombination, GAME_MAX_HEARTS, matchesMode, optimize, scoreMeal, type Result } from './optimize';
+import {
+  candidates,
+  forEachCombination,
+  GAME_MAX_HEARTS,
+  matchesMode,
+  optimize,
+  scoreMeal,
+  type Result,
+} from './optimize';
 import type { Inventory, Kind, Recipe, Settings } from './types';
 
 export interface PlanTarget extends TargetSpec {
@@ -65,7 +73,8 @@ const hasThreshold = (t: TargetSpec) => !!(t.minLevel || t.minBonusHearts);
 
 /** How far the dish goes on the target's threshold: effect level, or effective bonus hearts. */
 function reach(meal: Meal, t: TargetSpec, s: Settings): number {
-  if (t.minBonusHearts) return meal.hearts.type === 'fullPlus' ? Math.min(meal.hearts.bonus, GAME_MAX_HEARTS - s.maxHearts) : 0;
+  if (t.minBonusHearts)
+    return meal.hearts.type === 'fullPlus' ? Math.min(meal.hearts.bonus, GAME_MAX_HEARTS - s.maxHearts) : 0;
   return meal.effect?.potency ?? 0;
 }
 
@@ -96,7 +105,8 @@ function pickFor(inv: Inventory, s: Settings, t: TargetSpec): { pick: Pick | nul
   const settings = { ...s, kind: t.kind };
   if (!hasThreshold(t)) {
     const top = (i: Inventory) => optimize(i, settings).results.find((r) => hasKind(r.dish.meal, t.kind));
-    const plain = t.kind === 'neutral' ? top(Object.fromEntries(Object.entries(inv).filter(([id]) => isPlain(id)))) : undefined;
+    const plain =
+      t.kind === 'neutral' ? top(Object.fromEntries(Object.entries(inv).filter(([id]) => isPlain(id)))) : undefined;
     const r = plain ?? top(inv);
     return { pick: r ? { recipe: r.recipe, dish: r.dish } : null, best: 0 };
   }
