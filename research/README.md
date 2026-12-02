@@ -54,7 +54,7 @@ Shared schema for #3 and #4: `{ materials: [{ id, qty }], rupees }`. It appears 
   - The test vectors were computed by a guide author, not taken from in-game screenshots. The formula itself comes from the decompiled code.
 - **Armor.**
   - The rule that tier N needs N Great Fairies comes from guide summaries only.
-  - Defense values are missing for the Barbarian and Fierce Deity pieces.
+  - Per-level defense is missing for the Barbarian pieces and the Fierce Deity Boots.
 - **Ancient lab.**
   - The item unlock order is unknown.
   - The dump contains a Hateno shop file whose use in game is unconfirmed.

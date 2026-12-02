@@ -1,5 +1,5 @@
 import { Minus, Plus, Search, Shield, Trash2, X } from 'lucide-react';
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo, useState, type KeyboardEvent } from 'react';
 import { PIECE_BY_ID, type Need } from '../engine/armor';
 import { GAME_ORDER, GROUPS, isIngredient } from '../engine/data';
 import type { Group, Inventory as Inv, Item, Kind } from '../engine/types';
@@ -10,6 +10,9 @@ import { KIND_META } from './Icons';
 
 type View = 'game' | 'effect';
 const isView = (v: unknown): v is View => v === 'game' || v === 'effect';
+/** `tiles`: cards with steppers and details. `list`: just a count box and a name per row, for fast typing. */
+type Layout = 'tiles' | 'list';
+const isLayout = (v: unknown): v is Layout => v === 'tiles' || v === 'list';
 
 const MAX = 999;
 
@@ -136,6 +139,43 @@ const Tile = memo(function Tile({
   );
 });
 
+/** Enter and the arrow keys move between count boxes, in page order (Tab already does). */
+function moveFocus(e: KeyboardEvent<HTMLInputElement>) {
+  const step = e.key === 'Enter' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+  if (!step) return;
+  e.preventDefault();
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('.inv-list input')];
+  boxes[boxes.indexOf(e.currentTarget) + step]?.focus();
+}
+
+const ListRow = memo(function ListRow({
+  item,
+  count,
+  onSet,
+}: {
+  item: Item;
+  count: number;
+  onSet: (id: string, n: number) => void;
+}) {
+  const id = `count-${item.id}`;
+  return (
+    <li className={count > 0 ? 'has' : undefined}>
+      <input
+        id={id}
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        placeholder="0"
+        value={count || ''}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => onSet(item.id, Math.min(MAX, Number(e.target.value.replace(/D/g, '')) || 0))}
+        onKeyDown={moveFocus}
+      />
+      <label htmlFor={id}>{item.name}</label>
+    </li>
+  );
+});
+
 export function Inventory({
   inventory,
   kind,
@@ -155,6 +195,7 @@ export function Inventory({
   const [query, setQuery] = useState('');
   const [ownedOnly, setOwnedOnly] = useState(false);
   const [view, setView] = usePersistentState<View>('inventory-view', 'game', isView);
+  const [layout, setLayout] = usePersistentState<Layout>('inventory-layout', 'tiles', isLayout);
 
   const heldFor = useMemo(
     () =>
@@ -233,6 +274,17 @@ export function Inventory({
               ]}
             />
           </div>
+          <div className="view-toggle">
+            <Segmented<Layout>
+              label="Layout"
+              value={layout}
+              onChange={setLayout}
+              options={[
+                { value: 'tiles', label: 'Tiles', title: 'Cards with + and − buttons and details' },
+                { value: 'list', label: 'List', title: 'Count and name only: Tab moves to the next count' },
+              ]}
+            />
+          </div>
           <Switch checked={ownedOnly} onChange={setOwnedOnly}>
             Owned only
           </Switch>
@@ -256,9 +308,13 @@ export function Inventory({
             ))}
           </nav>
         )}
-        <p className="legend">
-          <span className="legend-mark" aria-hidden /> {legend}
-        </p>
+        {layout === 'tiles' ? (
+          <p className="legend">
+            <span className="legend-mark" aria-hidden /> {legend}
+          </p>
+        ) : (
+          <p className="legend">Type a count, then Tab (or Enter, or ↓) to the next one. ↑ goes back.</p>
+        )}
       </div>
 
       {sections.length === 0 && (
@@ -276,20 +332,28 @@ export function Inventory({
               {s.description && <span>{s.description}</span>}
             </h3>
           )}
-          <ul className="tiles">
-            {s.items.map((ing) => (
-              <Tile
-                key={ing.id}
-                ing={ing}
-                count={inventory[ing.id] ?? 0}
-                highlight={relevant(ing, kind)}
-                hint={KIND_META[kind].label}
-                held={held[ing.id] ?? 0}
-                heldFor={heldFor[ing.id] ?? ''}
-                onSet={onSet}
-              />
-            ))}
-          </ul>
+          {layout === 'list' ? (
+            <ol className="inv-list">
+              {s.items.map((ing) => (
+                <ListRow key={ing.id} item={ing} count={inventory[ing.id] ?? 0} onSet={onSet} />
+              ))}
+            </ol>
+          ) : (
+            <ul className="tiles">
+              {s.items.map((ing) => (
+                <Tile
+                  key={ing.id}
+                  ing={ing}
+                  count={inventory[ing.id] ?? 0}
+                  highlight={relevant(ing, kind)}
+                  hint={KIND_META[kind].label}
+                  held={held[ing.id] ?? 0}
+                  heldFor={heldFor[ing.id] ?? ''}
+                  onSet={onSet}
+                />
+              ))}
+            </ul>
+          )}
         </div>
       ))}
     </section>
