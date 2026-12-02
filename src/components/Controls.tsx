@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
-import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 
 interface Option<T extends string> {
   value: T;
@@ -126,6 +126,95 @@ export function Stepper({
       >
         <Plus size={14} strokeWidth={2.5} />
       </button>
+    </div>
+  );
+}
+
+export interface TabItem<T extends string> {
+  value: T;
+  label: ReactNode;
+  /** Small status line under the label (stepper tabs only). */
+  status?: ReactNode;
+  icon?: ReactNode;
+  title?: string;
+}
+
+/**
+ * A tab list (WAI-ARIA tabs pattern, automatic activation): arrow keys, Home and End move between tabs.
+ * Each tab controls the panel with id `${idPrefix}-panel`, which the caller renders.
+ */
+export function Tabs<T extends string>({
+  label,
+  tabs,
+  value,
+  onChange,
+  idPrefix,
+  variant = 'sub',
+}: {
+  label: string;
+  tabs: TabItem<T>[];
+  value: T;
+  onChange: (v: T) => void;
+  idPrefix: string;
+  /** `steps`: the numbered workflow tabs. `sub`: smaller tabs inside a step. */
+  variant?: 'steps' | 'sub';
+}) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const index = Math.max(
+    0,
+    tabs.findIndex((t) => t.value === value),
+  );
+  // On narrow screens the tab list scrolls sideways: keep the selected tab in view.
+  useEffect(() => {
+    refs.current[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [index]);
+  const onKey = (e: KeyboardEvent) => {
+    const last = tabs.length - 1;
+    const next =
+      e.key === 'ArrowRight'
+        ? (index + 1) % tabs.length
+        : e.key === 'ArrowLeft'
+          ? (index + last) % tabs.length
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? last
+              : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    onChange(tabs[next].value);
+    refs.current[next]?.focus();
+  };
+  return (
+    <div className={`tabs tabs-${variant}`} role="tablist" aria-label={label} onKeyDown={onKey}>
+      {tabs.map((t, i) => (
+        <button
+          key={t.value}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          type="button"
+          role="tab"
+          id={`${idPrefix}-tab-${t.value}`}
+          aria-selected={t.value === value}
+          aria-controls={`${idPrefix}-panel`}
+          tabIndex={t.value === value ? 0 : -1}
+          title={t.title}
+          className="tab"
+          onClick={() => onChange(t.value)}
+        >
+          {variant === 'steps' && (
+            <span className="tab-step" aria-hidden>
+              {i + 1}
+            </span>
+          )}
+          {t.icon}
+          <span className="tab-text">
+            <span className="tab-label">{t.label}</span>
+            {t.status !== undefined && <span className="tab-status">{t.status}</span>}
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
