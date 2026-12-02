@@ -1,5 +1,6 @@
-import { Backpack, CookingPot, Monitor, Moon, Shield, Sun, Undo2 } from 'lucide-react';
+import { Backpack, Cog, CookingPot, Monitor, Moon, Shield, Sun, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Ancient, type Crafting } from './components/Ancient';
 import { ArmorHold } from './components/Armor';
 import { Segmented, Stepper, Switch, Tabs } from './components/Controls';
 import { HeartRow, KIND_META, KindIcon, WheelRow } from './components/Icons';
@@ -8,6 +9,7 @@ import { loadoutFromPreset, Plan, type Loadout } from './components/Plan';
 import { Results } from './components/Results';
 import { Sell } from './components/Sell';
 import { Suggestions } from './components/Suggestions';
+import { ANCIENT_PARTS, ARROW, craftable, isArmorRecipe, RECIPE_BY_ID, ANCIENT_RECIPES } from './engine/ancient';
 import { MAX_LEVEL, materialsNeeded, PIECE_BY_ID, withhold, type ArmorEntry, type ArmorState } from './engine/armor';
 import { BY_ID, INGREDIENTS, ITEM_BY_ID } from './engine/data';
 import { ARMOR_IDS, PRESETS } from './engine/loadouts';
@@ -42,8 +44,8 @@ const isInventory = (v: unknown): v is Inv =>
 
 type Theme = 'system' | 'light' | 'dark';
 /** The workflow steps, in order: stock the pouch, declare armor upgrades, then cook. */
-type Step = 'ingredients' | 'armor' | 'cook';
-const isStep = (v: unknown): v is Step => v === 'ingredients' || v === 'armor' || v === 'cook';
+type Step = 'ingredients' | 'armor' | 'cook' | 'ancient';
+const isStep = (v: unknown): v is Step => v === 'ingredients' || v === 'armor' || v === 'cook' || v === 'ancient';
 /**
  * The Cook step's tabs. `effect` (Manual): top recipes for the picked effect. `all`: the best recipe for every
  * effect. `plan` (Optimized): what to cook to fill a loadout. `sell`: what to cook and sell for the most rupees.
@@ -106,7 +108,24 @@ const migrateArmor = (v: unknown): ArmorState | undefined =>
       )
     : undefined;
 
-type Undo = { before: Inv; loadoutBefore?: Loadout; armorBefore?: ArmorState; message: ReactNode };
+const DEFAULT_CRAFTING: Crafting = { rupees: 0, arrows: 0, want: {} };
+const isCrafting = (v: unknown): v is Crafting =>
+  !!v &&
+  typeof v === 'object' &&
+  isCount((v as Crafting).rupees, 999_999) &&
+  isCount((v as Crafting).arrows, 999) &&
+  !!(v as Crafting).want &&
+  typeof (v as Crafting).want === 'object' &&
+  Object.entries((v as Crafting).want).every(([id, n]) => !!RECIPE_BY_ID[id] && isCount(n));
+const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
+
+type Undo = {
+  before: Inv;
+  loadoutBefore?: Loadout;
+  armorBefore?: ArmorState;
+  craftingBefore?: Crafting;
+  message: ReactNode;
+};
 
 export default function App() {
   const [settings, setSettings] = usePersistentState<Settings>('settings', DEFAULT_SETTINGS, isSettings);
@@ -134,6 +153,9 @@ export default function App() {
     true,
     (v): v is boolean => typeof v === 'boolean',
   );
+  const [crafting, setCrafting] = usePersistentState<Crafting>('crafting', DEFAULT_CRAFTING, isCrafting);
+  // Off by default: ancient parts are worth more crafted than cooked into elixirs.
+  const [useAncient, setUseAncient] = usePersistentState<boolean>('use-ancient', false, isBool);
   const [undo, setUndo] = useState<Undo | null>(null);
 
   useEffect(() => {
@@ -171,7 +193,13 @@ export default function App() {
     () => (holdOn ? withhold(owned, needs) : { available: owned, held: {} }),
     [owned, needs, holdOn],
   );
-  const available = useMemo(() => Object.fromEntries(Object.entries(left).filter(([id]) => BY_ID[id])), [left]);
+  const available = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(left).filter(([id]) => BY_ID[id] && (useAncient || !ANCIENT_PARTS.includes(id))),
+      ),
+    [left, useAncient],
+  );
   const hasInventory = Object.keys(owned).some((id) => BY_ID[id]);
   const step = savedStep ?? (hasInventory ? 'cook' : 'ingredients');
   const cooking = hasInventory && step === 'cook';
@@ -250,6 +278,31 @@ export default function App() {
     });
   };
 
+  /** One Ancient Oven craft: spend its parts, arrows and rupees; new Ancient armor joins the owned armor. */
+  const crafted = (id: string) => {
+    const r = RECIPE_BY_ID[id];
+    if (!r || craftable(r, left, crafting) === 0) return;
+    const addsArmor = isArmorRecipe(r) && !armor[r.item];
+    setUndo({
+      before: inventory,
+      craftingBefore: crafting,
+      armorBefore: addsArmor ? armor : undefined,
+      message: (
+        <>
+          Crafted <strong>{r.name}</strong>
+        </>
+      ),
+    });
+    setInventory((inv) => take(inv, r.materials));
+    const arrows = r.materials.find(([m]) => m === ARROW)?.[1] ?? 0;
+    const wantLeft = (crafting.want[id] ?? 0) - 1;
+    const want = { ...crafting.want };
+    if (wantLeft > 0) want[id] = wantLeft;
+    else delete want[id];
+    setCrafting({ rupees: crafting.rupees - r.rupees, arrows: crafting.arrows - arrows, want });
+    if (addsArmor) setArmor((a) => ({ ...a, [r.item]: { level: 0, goal: 0 } }));
+  };
+
   const cooked = (recipe: Recipe, planTarget?: number) => {
     const before = inventory;
     const loadoutBefore = planTarget === undefined ? undefined : loadout;
@@ -279,6 +332,7 @@ export default function App() {
 
   const itemCount = Object.values(owned).reduce((a, b) => a + b, 0);
   const upgrades = Object.entries(armor).filter(([id, e]) => PIECE_BY_ID[id] && e.goal > e.level).length;
+  const canCraft = ANCIENT_RECIPES.filter((r) => craftable(r, left, crafting) > 0).length;
   const showAlgo = view === 'all' || view === 'plan' || (view === 'effect' && isTimed(settings.kind));
 
   return (
@@ -346,6 +400,13 @@ export default function App() {
               status: VIEW_LABELS[view],
               title: 'What to cook',
             },
+            {
+              value: 'ancient',
+              label: 'Ancient crafting',
+              icon: <Cog size={18} aria-hidden />,
+              status: canCraft ? `${canCraft} craftable now` : 'Nothing craftable yet',
+              title: "What Robbie's Ancient Oven can make from your parts and rupees",
+            },
           ]}
         />
       </nav>
@@ -372,6 +433,19 @@ export default function App() {
             inventory={owned}
             held={held}
             onUpgrade={upgraded}
+          />
+        )}
+
+        {step === 'ancient' && (
+          <Ancient
+            inventory={left}
+            held={held}
+            crafting={crafting}
+            onCrafting={setCrafting}
+            ownedArmor={new Set(ownedArmor)}
+            useAncient={useAncient}
+            onUseAncient={setUseAncient}
+            onCraft={crafted}
           />
         )}
 
@@ -419,6 +493,9 @@ export default function App() {
               <div className="cook-switches">
                 <Switch checked={settings.useSpecial} onChange={(v) => update('useSpecial', v)}>
                   Use fairies, star fragments & dragon parts
+                </Switch>
+                <Switch checked={useAncient} onChange={setUseAncient}>
+                  Use ancient materials
                 </Switch>
               </div>
             </section>
@@ -539,6 +616,7 @@ export default function App() {
               setInventory(undo.before);
               if (undo.loadoutBefore) setLoadout(undo.loadoutBefore);
               if (undo.armorBefore) setArmor(undo.armorBefore);
+              if (undo.craftingBefore) setCrafting(undo.craftingBefore);
               setUndo(null);
             }}
           >

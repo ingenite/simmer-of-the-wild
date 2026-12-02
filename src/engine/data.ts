@@ -75,10 +75,10 @@ const sneaky = effect('sneaky', 120);
 const mighty = effect('mighty', 50);
 const tough = effect('tough', 50);
 
-const monster = (name: string, family: 'horn' | 'fang' | 'guts', value: number): Def => {
+const monster = (name: string, family: 'horn' | 'fang' | 'guts', value: number, emoji?: string): Def => {
   const seconds = family === 'horn' ? 70 : family === 'fang' ? 110 : 190;
   return {
-    ...base(name, family === 'guts' ? '🫀' : family === 'horn' ? '🦴' : '🦷', 'monster', 'neutral', 0),
+    ...base(name, emoji ?? (family === 'guts' ? '🫀' : family === 'horn' ? '🦴' : '🦷'), 'monster', 'neutral', 0),
     duration: seconds,
     durationNext: seconds,
     value,
@@ -228,8 +228,8 @@ const defs: Def[] = [
   monster('Hinox Toenail', 'horn', 7),
   monster('Lizalfos Horn', 'horn', 8),
   monster('Lynel Horn', 'horn', 1),
-  monster('Ancient Screw', 'horn', 1),
-  monster('Ancient Spring', 'horn', 1),
+  monster('Ancient Screw', 'horn', 1, '🔩'),
+  monster('Ancient Spring', 'horn', 1, '🌀'),
   // Monster parts — fangs (+110s)
   monster('Bokoblin Fang', 'fang', 2),
   monster('Electric Keese Wing', 'fang', 2),
@@ -244,8 +244,8 @@ const defs: Def[] = [
   monster('Hinox Tooth', 'fang', 8),
   monster('Lynel Hoof', 'fang', 10),
   monster('Molduga Fin', 'fang', 12),
-  monster('Ancient Gear', 'fang', 1),
-  monster('Ancient Shaft', 'fang', 1),
+  monster('Ancient Gear', 'fang', 1, '⚙️'),
+  monster('Ancient Shaft', 'fang', 1, '🪛'),
   // Monster parts — guts (+190s)
   monster('Bokoblin Guts', 'guts', 1),
   monster('Moblin Guts', 'guts', 1),
@@ -257,8 +257,8 @@ const defs: Def[] = [
   monster('Icy Lizalfos Tail', 'guts', 1),
   monster('Red Lizalfos Tail', 'guts', 1),
   monster('Yellow Lizalfos Tail', 'guts', 1),
-  monster('Ancient Core', 'guts', 1),
-  monster('Giant Ancient Core', 'guts', 1),
+  monster('Ancient Core', 'guts', 1, '🔷'),
+  monster('Giant Ancient Core', 'guts', 1, '🔮'),
   // Dragon parts
   ...(['Dinraal', 'Naydra', 'Farosh'] as const).map((d) => dragon(`${d}'s Scale`, 'scale', 5, 90, 16)),
   ...(['Dinraal', 'Naydra', 'Farosh'] as const).map((d) => dragon(`${d}'s Claw`, 'claw', 8, 210, 18)),

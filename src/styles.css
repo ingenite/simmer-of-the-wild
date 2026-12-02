@@ -1902,3 +1902,214 @@ button:disabled {
 .is-wide .cook-settings .segmented {
   width: 100%;
 }
+
+/* ───────── Ancient crafting ───────── */
+
+.ancient-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+}
+
+.ancient-wallet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ancient-wallet-field input {
+  width: 120px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+}
+
+.ancient-wallet-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ancient-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.ancient-parts li {
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+
+.ancient-parts li.is-none {
+  color: var(--muted);
+}
+
+.ancient-top .switch {
+  align-self: center;
+}
+
+.ancient-body {
+  display: grid;
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.is-wide .ancient-body {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+}
+
+.ancient-recipes {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ancient-group ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.is-wide .ancient-group > ul {
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+}
+
+.ancient-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.ancient-row.is-ready {
+  border-left-color: var(--accent);
+}
+
+.ancient-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ancient-can {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.ancient-cant {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ancient-row .ancient-cost {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.ancient-cost li {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ancient-cost li.is-short {
+  color: var(--heart);
+}
+
+.ancient-actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ancient-wish {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.is-wide .ancient-wish {
+  position: sticky;
+  top: 16px;
+}
+
+.ancient-wish .hint {
+  margin-top: 0;
+}
+
+.ancient-verdict {
+  font-weight: 650;
+}
+
+.ancient-verdict.is-ok {
+  color: var(--accent);
+}
+
+.ancient-verdict.is-short {
+  color: var(--heart);
+}
+
+.ancient-needs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ancient-needs li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.ancient-needs li.is-done .armor-need-qty {
+  color: var(--accent);
+}
+
+.ancient-wish .btn {
+  align-self: flex-start;
+}
+
+@media (max-width: 600px) {
+  .ancient-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ancient-actions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
