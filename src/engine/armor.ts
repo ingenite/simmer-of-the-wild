@@ -1,4 +1,4 @@
-import { BY_ID } from './data';
+import { ITEM_BY_ID } from './data';
 import type { Inventory } from './types';
 
 /*
@@ -7,7 +7,7 @@ import type { Inventory } from './types';
  * the Zelda Wiki disagrees; see research/armor-upgrades.md). A test keeps the two in sync.
  */
 
-/** A material and how many of it: `[id, qty]`. Ids are data.ts ingredient ids, or OTHER_MATERIALS keys. */
+/** A material and how many of it: `[id, qty]`. Ids are data.ts item ids (ingredients or OTHER_MATERIALS). */
 export type Material = readonly [id: string, qty: number];
 
 export type Slot = 'head' | 'body' | 'legs';
@@ -24,20 +24,8 @@ export interface ArmorPiece {
 
 export const MAX_LEVEL = 4;
 
-/** Upgrade materials that aren't cooking ingredients, so they're never in the inventory. */
-export const OTHER_MATERIALS: Record<string, { name: string; emoji: string }> = {
-  'flint': { name: 'Flint', emoji: '🪨' },
-  'amber': { name: 'Amber', emoji: '🟠' },
-  'opal': { name: 'Opal', emoji: '🫧' },
-  'luminous-stone': { name: 'Luminous Stone', emoji: '✨' },
-  'topaz': { name: 'Topaz', emoji: '🟡' },
-  'ruby': { name: 'Ruby', emoji: '🔴' },
-  'sapphire': { name: 'Sapphire', emoji: '🔵' },
-  'diamond': { name: 'Diamond', emoji: '💎' },
-};
-
-export const materialName = (id: string) => BY_ID[id]?.name ?? OTHER_MATERIALS[id]?.name ?? id;
-export const materialEmoji = (id: string) => BY_ID[id]?.emoji ?? OTHER_MATERIALS[id]?.emoji ?? '❔';
+export const materialName = (id: string) => ITEM_BY_ID[id]?.name ?? id;
+export const materialEmoji = (id: string) => ITEM_BY_ID[id]?.emoji ?? '❔';
 
 // prettier-ignore
 export const ARMOR_PIECES: ArmorPiece[] = [

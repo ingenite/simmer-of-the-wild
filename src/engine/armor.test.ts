@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ARMOR_GROUPS,
-  ARMOR_PIECES,
-  materialsNeeded,
-  OTHER_MATERIALS,
-  upgradeCost,
-  withhold,
-  PIECE_BY_ID,
-} from './armor';
-import { BY_ID } from './data';
+import { ARMOR_GROUPS, ARMOR_PIECES, materialsNeeded, upgradeCost, withhold, PIECE_BY_ID } from './armor';
+import { ITEM_BY_ID, OTHER_MATERIALS } from './data';
 import { ARMOR_IDS } from './loadouts';
 import researchJson from '../../research/armor-upgrades.json?raw';
 
@@ -34,10 +26,11 @@ describe('armor data', () => {
     }
   });
 
-  it('knows every material, as an ingredient or a non-cooking material', () => {
-    expect(Object.keys(OTHER_MATERIALS).sort()).toEqual(Object.keys(research.materialsNotInDataTs).sort());
+  it('tracks every material, as an ingredient or a non-cooking material', () => {
+    const others = OTHER_MATERIALS.map((m) => m.id);
+    for (const id of Object.keys(research.materialsNotInDataTs)) expect(others, id).toContain(id);
     for (const p of ARMOR_PIECES)
-      for (const tier of p.tiers) for (const [id] of tier) expect(BY_ID[id] || OTHER_MATERIALS[id], id).toBeTruthy();
+      for (const tier of p.tiers) for (const [id] of tier) expect(ITEM_BY_ID[id], id).toBeTruthy();
   });
 
   it('covers the cooking plan armor that can be upgraded', () => {

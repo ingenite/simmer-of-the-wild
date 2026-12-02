@@ -1674,12 +1674,6 @@ button:disabled {
 .armor-needs li.is-done .armor-need-qty {
   color: var(--accent);
 }
-.armor-needs li.is-other {
-  color: var(--muted);
-}
-.armor-needs .hint {
-  margin-top: 6px;
-}
 .tile-held {
   display: inline-flex;
   align-items: center;

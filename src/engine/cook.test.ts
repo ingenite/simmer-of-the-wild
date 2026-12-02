@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cook } from './cook';
-import { BY_ID, GAME_ORDER, INGREDIENTS } from './data';
+import { BY_ID, GAME_ORDER, INGREDIENTS, OTHER_MATERIALS } from './data';
 import { candidates, forEachCombination, optimize, suggest } from './optimize';
 import { isTimed, KINDS, type Recipe, type Settings } from './types';
 
@@ -141,9 +141,17 @@ describe('cook', () => {
 });
 
 describe('data', () => {
-  it('game sort order lists every ingredient exactly once', () => {
-    expect(GAME_ORDER.length).toBe(INGREDIENTS.length);
-    expect(new Set(GAME_ORDER.map((i) => i.id)).size).toBe(INGREDIENTS.length);
+  it('game sort order lists every item exactly once', () => {
+    const all = [...INGREDIENTS, ...OTHER_MATERIALS].map((i) => i.id);
+    expect(GAME_ORDER.map((i) => i.id).sort()).toEqual(all.sort());
+  });
+
+  it('game sort order matches spots checked in game', () => {
+    const at = (name: string) => GAME_ORDER.findIndex((i) => i.name === name);
+    expect(at('Acorn')).toBe(at('Fresh Milk') + 1);
+    expect(at('Chickaloo Tree Nut')).toBe(at('Acorn') + 1);
+    expect(at('Monster Extract')).toBe(at('Rock Salt') + 1);
+    expect(GAME_ORDER.at(-1)?.name).toBe('Wood');
   });
 });
 

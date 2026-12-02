@@ -9,7 +9,7 @@ import { Results } from './components/Results';
 import { Sell } from './components/Sell';
 import { Suggestions } from './components/Suggestions';
 import { MAX_LEVEL, materialsNeeded, PIECE_BY_ID, withhold, type ArmorEntry, type ArmorState } from './engine/armor';
-import { BY_ID, INGREDIENTS } from './engine/data';
+import { BY_ID, INGREDIENTS, ITEM_BY_ID } from './engine/data';
 import { ARMOR_IDS, PRESETS } from './engine/loadouts';
 import type { PlanInput } from './engine/plan';
 import type { SellInput } from './engine/sell';
@@ -138,18 +138,19 @@ export default function App() {
     [setInventory],
   );
 
-  // Only owned ingredients matter to the optimizer; a stable object avoids needless re-runs.
+  // Everything owned (ingredients, ores, wood…); a stable object avoids needless re-runs.
   const owned = useMemo(
-    () => Object.fromEntries(Object.entries(inventory).filter(([id, n]) => n > 0 && BY_ID[id])),
+    () => Object.fromEntries(Object.entries(inventory).filter(([id, n]) => n > 0 && ITEM_BY_ID[id])),
     [inventory],
   );
-  const hasInventory = Object.keys(owned).length > 0;
-  // Ingredients saved for armor upgrades are held back: the optimizer only sees what's left.
+  // Materials saved for armor upgrades are held back, and the optimizer only sees the cooking ingredients left.
   const needs = useMemo(() => materialsNeeded(armor), [armor]);
-  const { available, held } = useMemo(
+  const { available: left, held } = useMemo(
     () => (holdOn ? withhold(owned, needs) : { available: owned, held: {} }),
     [owned, needs, holdOn],
   );
+  const available = useMemo(() => Object.fromEntries(Object.entries(left).filter(([id]) => BY_ID[id])), [left]);
+  const hasInventory = Object.keys(owned).some((id) => BY_ID[id]);
   const state = useOptimizer('optimize', available, settings, hasInventory && view === 'effect');
   // The selected effect doesn't change the per-effect overview, so it doesn't trigger a re-run.
   const { mode, useSpecial, algo, maxHearts, maxStamina } = settings;
@@ -182,7 +183,7 @@ export default function App() {
   const take = (inv: Inv, items: Iterable<readonly [string, number]>) => {
     const next = { ...inv };
     for (const [id, n] of items) {
-      if (!BY_ID[id]) continue;
+      if (!ITEM_BY_ID[id]) continue;
       const left = (next[id] ?? 0) - n;
       if (left > 0) next[id] = left;
       else delete next[id];

@@ -9,7 +9,7 @@ import {
   type ArmorState,
   type Need,
 } from '../engine/armor';
-import { BY_ID } from '../engine/data';
+import { byGameOrder } from '../engine/data';
 import type { Inventory } from '../engine/types';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { Switch } from './Controls';
@@ -48,14 +48,11 @@ function Stars({
   );
 }
 
-/** What stops the next upgrade, as far as the inventory can tell (gems aren't tracked). */
-function nextUpgrade(piece: ArmorPiece, level: number, inv: Inventory): { missing: string[]; untracked: string[] } {
-  const tier = piece.tiers[level] ?? [];
-  const missing = tier
-    .filter(([id, qty]) => BY_ID[id] && (inv[id] ?? 0) < qty)
+/** What stops the next upgrade. */
+function nextUpgrade(piece: ArmorPiece, level: number, inv: Inventory): string[] {
+  return (piece.tiers[level] ?? [])
+    .filter(([id, qty]) => (inv[id] ?? 0) < qty)
     .map(([id, qty]) => `${qty - (inv[id] ?? 0)} more ${materialName(id)}`);
-  const untracked = tier.filter(([id]) => !BY_ID[id]).map(([id, qty]) => `${qty} ${materialName(id)}`);
-  return { missing, untracked };
 }
 
 /**
@@ -110,9 +107,7 @@ export function ArmorHold({
     }));
   };
 
-  const sortedNeeds = [...needs].sort(
-    (a, b) => Number(!BY_ID[a.id]) - Number(!BY_ID[b.id]) || materialName(a.id).localeCompare(materialName(b.id)),
-  );
+  const sortedNeeds = [...needs].sort((a, b) => byGameOrder(a.id, b.id));
   const forText = (n: Need) => n.for.map((f) => `${PIECE_BY_ID[f.piece].name} ×${f.qty}`).join(', ');
 
   const status =
@@ -164,13 +159,13 @@ export function ArmorHold({
               <ul className="armor-rows">
                 {g.pieces.map((p) => {
                   const { level, goal } = armor[p.id];
-                  const { missing, untracked } = nextUpgrade(p, level, inventory);
+                  const missing = nextUpgrade(p, level, inventory);
                   const canUpgrade = level < MAX_LEVEL;
                   const title = !canUpgrade
                     ? 'Fully upgraded'
                     : missing.length
                       ? `To reach ★${level + 1} you still need ${missing.join(', ')}`
-                      : `I upgraded it to ★${level + 1}: take the ingredients out of the inventory${untracked.length ? ` (also uses ${untracked.join(', ')})` : ''}`;
+                      : `I upgraded it to ★${level + 1}: take the materials out of the inventory`;
                   return (
                     <li key={p.id} className="armor-row">
                       <span className="armor-name" title={p.name}>
@@ -244,20 +239,13 @@ export function ArmorHold({
               <h3 className="field-label">Still needed</h3>
               <ul>
                 {sortedNeeds.map((n) => {
-                  const cooking = !!BY_ID[n.id];
-                  const have = cooking ? Math.min(inventory[n.id] ?? 0, n.qty) : 0;
+                  const have = Math.min(inventory[n.id] ?? 0, n.qty);
                   return (
-                    <li
-                      key={n.id}
-                      title={`For ${forText(n)}`}
-                      className={cooking ? (have >= n.qty ? 'is-done' : '') : 'is-other'}
-                    >
+                    <li key={n.id} title={`For ${forText(n)}`} className={have >= n.qty ? 'is-done' : ''}>
                       <span aria-hidden>{materialEmoji(n.id)}</span>
                       <span className="armor-need-name">{materialName(n.id)}</span>
                       <span className="armor-need-qty">
-                        {!cooking ? (
-                          <>×{n.qty} · not tracked</>
-                        ) : have >= n.qty ? (
+                        {have >= n.qty ? (
                           <>
                             <Check size={12} aria-hidden /> {n.qty}
                           </>
@@ -271,7 +259,6 @@ export function ArmorHold({
                   );
                 })}
               </ul>
-              <p className="hint">Gems and flint aren't in the ingredient list, so they're shown but not tracked.</p>
             </div>
           )}
         </div>
