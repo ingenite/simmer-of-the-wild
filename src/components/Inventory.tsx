@@ -1,7 +1,7 @@
 import { Minus, Plus, Search, Shield, Trash2, X } from 'lucide-react';
 import { memo, useMemo, useState } from 'react';
 import { PIECE_BY_ID, type Need } from '../engine/armor';
-import { GAME_ORDER, GROUPS, INGREDIENTS, isIngredient, OTHER_MATERIALS } from '../engine/data';
+import { GAME_ORDER, GROUPS, isIngredient } from '../engine/data';
 import type { Group, Inventory as Inv, Item, Kind } from '../engine/types';
 import { isTimed } from '../engine/types';
 import { usePersistentState } from '../hooks/usePersistentState';
@@ -177,12 +177,12 @@ export function Inventory({
       return items.length ? [{ id: 'all', label: '', description: undefined, items }] : [];
     }
     const byGroup = new Map<Group, Item[]>();
-    for (const ing of INGREDIENTS.filter(keep)) {
+    for (const ing of GAME_ORDER.filter(keep).filter(isIngredient)) {
       const list = byGroup.get(ing.group) ?? [];
       list.push(ing);
       byGroup.set(ing.group, list);
     }
-    const others = OTHER_MATERIALS.filter(keep);
+    const others = GAME_ORDER.filter(keep).filter((i) => !isIngredient(i));
     return [
       ...GROUPS.filter((g) => byGroup.has(g.id)).map((g) => ({ ...g, items: byGroup.get(g.id)! })),
       ...(others.length

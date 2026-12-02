@@ -1,5 +1,5 @@
 import { cook, type Dish, type Meal } from './cook';
-import { BY_ID, INGREDIENTS } from './data';
+import { byGameOrder, INGREDIENTS } from './data';
 import type { Algo, Ingredient, Inventory, Kind, Mode, Recipe, Settings } from './types';
 import { isTimed, KINDS } from './types';
 
@@ -348,6 +348,7 @@ export function suggest(inv: Inventory, s: Settings): SuggestOutcome {
   return { suggestions, count, ms: performance.now() - t0 };
 }
 
-export const sortRecipe = (r: Recipe) => Object.entries(r).sort(([a], [b]) => BY_ID[a].rank - BY_ID[b].rank);
+/** A recipe's ingredients in the in-game sort order, the order you find them in the Materials pouch. */
+export const sortRecipe = (r: Recipe) => Object.entries(r).sort(([a], [b]) => byGameOrder(a, b));
 
 export type { Algo };
