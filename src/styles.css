@@ -2270,3 +2270,42 @@ button:disabled {
 .armor-bonus.is-none {
   color: var(--muted);
 }
+
+/* ───────── Plan: clear on hand ───────── */
+
+.targets-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.targets-head .btn {
+  font-size: 13px;
+  padding: 4px 10px;
+}
+
+.target-top {
+  display: flex;
+  align-items: center;
+}
+
+.target-top .target-head {
+  flex: 1;
+  min-width: 0;
+}
+
+.target-have {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.target-have:hover {
+  border-color: var(--heart);
+  color: var(--heart);
+}
