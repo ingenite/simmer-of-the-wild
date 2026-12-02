@@ -1,7 +1,7 @@
-import { Monitor, Moon, Sun, Undo2 } from 'lucide-react';
+import { Backpack, CookingPot, Monitor, Moon, Shield, Sun, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArmorHold } from './components/Armor';
-import { Segmented, Stepper, Switch } from './components/Controls';
+import { Segmented, Stepper, Switch, Tabs } from './components/Controls';
 import { HeartRow, KIND_META, KindIcon, WheelRow } from './components/Icons';
 import { Inventory } from './components/Inventory';
 import { loadoutFromPreset, Plan, type Loadout } from './components/Plan';
@@ -16,6 +16,7 @@ import type { SellInput } from './engine/sell';
 import type { Algo, Inventory as Inv, Kind, Mode, Recipe, Settings } from './engine/types';
 import { isTimed, KINDS } from './engine/types';
 import { usePersistentState } from './hooks/usePersistentState';
+import { useMediaQuery } from './hooks/useMediaQuery';
 import { useOptimizer } from './hooks/useOptimizer';
 
 const DEFAULT_SETTINGS: Settings = {
@@ -40,13 +41,26 @@ const isInventory = (v: unknown): v is Inv =>
   !!v && typeof v === 'object' && Object.values(v).every((n) => Number.isInteger(n) && n >= 0);
 
 type Theme = 'system' | 'light' | 'dark';
+/** The workflow steps, in order: stock the pouch, declare armor upgrades, then cook. */
+type Step = 'ingredients' | 'armor' | 'cook';
+const isStep = (v: unknown): v is Step => v === 'ingredients' || v === 'armor' || v === 'cook';
 /**
- * `effect`: top recipes for the selected effect. `all`: the best recipe for every effect. `plan`: the cooking plan.
- * `sell`: what to cook and sell for the most rupees.
+ * The Cook step's tabs. `effect` (Manual): top recipes for the picked effect. `all`: the best recipe for every
+ * effect. `plan` (Optimized): what to cook to fill a loadout. `sell`: what to cook and sell for the most rupees.
  */
 type ResultsView = 'effect' | 'all' | 'plan' | 'sell';
-
 const isResultsView = (v: unknown): v is ResultsView => v === 'effect' || v === 'all' || v === 'plan' || v === 'sell';
+const VIEW_LABELS: Record<ResultsView, string> = {
+  effect: 'Manual',
+  all: 'Best per effect',
+  plan: 'Optimized',
+  sell: 'Sell',
+};
+/** Page width. `auto` follows the window: wide on large screens, narrow otherwise. */
+type Width = 'auto' | 'narrow' | 'wide';
+const isWidth = (v: unknown): v is Width => v === 'auto' || v === 'narrow' || v === 'wide';
+/** Where "Wide" becomes the default, and where the toggle starts to make a difference. */
+const LARGE = '(min-width: 1280px)';
 
 /** Kept out of the sale until the user says otherwise: fairies revive, dragon parts and stars make critical cooks. */
 const DEFAULT_SELL_KEEP = INGREDIENTS.filter((i) => i.category === 'fairy' || i.category === 'dragon').map((i) => i.id);
@@ -99,6 +113,14 @@ export default function App() {
   const [inventory, setInventory] = usePersistentState<Inv>('inventory', {}, isInventory);
   const [theme, setTheme] = usePersistentState<Theme>('theme', 'system');
   const [view, setView] = usePersistentState<ResultsView>('results-view', 'effect', isResultsView);
+  const [savedStep, setStep] = usePersistentState<Step | null>(
+    'step',
+    null,
+    (v): v is Step | null => v === null || isStep(v),
+  );
+  const [width, setWidth] = usePersistentState<Width>('width', 'auto', isWidth);
+  const large = useMediaQuery(LARGE);
+  const wide = width === 'wide' || (width === 'auto' && large);
   const [loadout, setLoadout] = usePersistentState<Loadout>('loadout', loadoutFromPreset(PRESETS[0].id), isLoadout);
   const [armor, setArmor] = usePersistentState<ArmorState>('armor', {}, isArmor, migrateArmor);
   const [holdOn, setHoldOn] = usePersistentState<boolean>(
@@ -151,25 +173,27 @@ export default function App() {
   );
   const available = useMemo(() => Object.fromEntries(Object.entries(left).filter(([id]) => BY_ID[id])), [left]);
   const hasInventory = Object.keys(owned).some((id) => BY_ID[id]);
-  const state = useOptimizer('optimize', available, settings, hasInventory && view === 'effect');
+  const step = savedStep ?? (hasInventory ? 'cook' : 'ingredients');
+  const cooking = hasInventory && step === 'cook';
+  const state = useOptimizer('optimize', available, settings, cooking && view === 'effect');
   // The selected effect doesn't change the per-effect overview, so it doesn't trigger a re-run.
   const { mode, useSpecial, algo, maxHearts, maxStamina } = settings;
   const overviewSettings = useMemo<Settings>(
     () => ({ kind: 'neutral', mode, useSpecial, algo, maxHearts, maxStamina }),
     [mode, useSpecial, algo, maxHearts, maxStamina],
   );
-  const overview = useOptimizer('suggest', available, overviewSettings, hasInventory && view === 'all');
+  const overview = useOptimizer('suggest', available, overviewSettings, cooking && view === 'all');
   const ownedArmor = useMemo(() => Object.keys(armor), [armor]);
   const planInput = useMemo<PlanInput>(
     () => ({ targets: loadout.targets, armor: ownedArmor }),
     [loadout.targets, ownedArmor],
   );
-  const planned = useOptimizer('plan', available, overviewSettings, hasInventory && view === 'plan', planInput);
+  const planned = useOptimizer('plan', available, overviewSettings, cooking && view === 'plan', planInput);
   const sellInput = useMemo<SellInput>(
     () => ({ keep: sellKeep, plan: sellReserve ? planInput : null }),
     [sellKeep, sellReserve, planInput],
   );
-  const forSale = useOptimizer('sell', available, overviewSettings, hasInventory && view === 'sell', sellInput);
+  const forSale = useOptimizer('sell', available, overviewSettings, cooking && view === 'sell', sellInput);
 
   const openEffect = (k: Kind) => {
     update('kind', k);
@@ -253,8 +277,12 @@ export default function App() {
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
   const nextTheme: Theme = theme === 'system' ? 'light' : theme === 'light' ? 'dark' : 'system';
 
+  const itemCount = Object.values(owned).reduce((a, b) => a + b, 0);
+  const upgrades = Object.entries(armor).filter(([id, e]) => PIECE_BY_ID[id] && e.goal > e.level).length;
+  const showAlgo = view === 'all' || view === 'plan' || (view === 'effect' && isTimed(settings.kind));
+
   return (
-    <div className="app">
+    <div className={`app ${wide ? 'is-wide' : 'is-narrow'}`}>
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden>
@@ -265,108 +293,76 @@ export default function App() {
             <p>Breath of the Wild cooking optimizer · runs entirely on your device</p>
           </div>
         </div>
-        <button
-          type="button"
-          className="icon-btn theme"
-          onClick={() => setTheme(nextTheme)}
-          title={`Theme: ${theme} (click for ${nextTheme})`}
-          aria-label={`Theme: ${theme}. Switch to ${nextTheme}`}
-        >
-          <ThemeIcon size={18} />
-        </button>
+        <div className="topbar-actions">
+          <div className="width-toggle">
+            <Segmented<'narrow' | 'wide'>
+              label="Page width"
+              value={wide ? 'wide' : 'narrow'}
+              onChange={(v) => setWidth(v === (large ? 'wide' : 'narrow') ? 'auto' : v)}
+              options={[
+                { value: 'narrow', label: 'Narrow', title: 'A single centred column' },
+                { value: 'wide', label: 'Wide', title: 'Use the full width of the window' },
+              ]}
+            />
+          </div>
+          <button
+            type="button"
+            className="icon-btn theme"
+            onClick={() => setTheme(nextTheme)}
+            title={`Theme: ${theme} (click for ${nextTheme})`}
+            aria-label={`Theme: ${theme}. Switch to ${nextTheme}`}
+          >
+            <ThemeIcon size={18} />
+          </button>
+        </div>
       </header>
 
-      <main className="layout">
-        <aside className="kitchen" aria-label="Kitchen">
-          <section className="panel">
-            <h2 className="panel-title">What are you cooking for?</h2>
-            <div className="effects" role="radiogroup" aria-label="Effect">
-              {KINDS.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="radio"
-                  aria-checked={settings.kind === k}
-                  className="effect"
-                  style={{ '--tone': `var(--k-${k})` } as React.CSSProperties}
-                  onClick={() => openEffect(k)}
-                  title={KIND_META[k].hint}
-                >
-                  <KindIcon kind={k} size={20} />
-                  <span>{KIND_META[k].label}</span>
-                </button>
-              ))}
-            </div>
-            <p className="hint">{KIND_META[settings.kind].hint}</p>
+      <nav className="steps-nav" aria-label="Steps">
+        <Tabs<Step>
+          label="Steps"
+          variant="steps"
+          idPrefix="step"
+          value={step}
+          onChange={setStep}
+          tabs={[
+            {
+              value: 'ingredients',
+              label: 'Ingredients',
+              icon: <Backpack size={18} aria-hidden />,
+              status: itemCount ? `${itemCount.toLocaleString()} item${itemCount === 1 ? '' : 's'}` : 'Empty pouch',
+              title: 'Set what you carry',
+            },
+            {
+              value: 'armor',
+              label: 'Armor',
+              icon: <Shield size={18} aria-hidden />,
+              status: upgrades ? `Saving for ${upgrades} upgrade${upgrades === 1 ? '' : 's'}` : 'No upgrades',
+              title: 'Armor you own, its level and the level you want',
+            },
+            {
+              value: 'cook',
+              label: 'Cook',
+              icon: <CookingPot size={18} aria-hidden />,
+              status: VIEW_LABELS[view],
+              title: 'What to cook',
+            },
+          ]}
+        />
+      </nav>
 
-            <div className="field">
-              <span className="field-label" id="mode-label">
-                Dish type
-              </span>
-              <Segmented<Mode>
-                label="Dish type"
-                value={settings.mode}
-                onChange={(v) => update('mode', v)}
-                options={[
-                  { value: 'meals', label: 'Meals', title: 'Food only — no critters or monster parts' },
-                  { value: 'elixirs', label: 'Elixirs', title: 'Critters + monster parts' },
-                  { value: 'both', label: 'Both' },
-                ]}
-              />
-            </div>
+      <main className="step-panel" id="step-panel" role="tabpanel" aria-labelledby={`step-tab-${step}`}>
+        {step === 'ingredients' && (
+          <Inventory
+            inventory={inventory}
+            kind={settings.kind}
+            held={held}
+            needs={holdOn ? needs : []}
+            onSet={setCount}
+            onClear={() => setInventory({})}
+          />
+        )}
 
-            {(isTimed(settings.kind) || view !== 'effect') && (
-              <div className="field">
-                <span className="field-label">Optimize for</span>
-                <Segmented<Algo>
-                  label="Optimize for"
-                  value={settings.algo}
-                  onChange={(v) => update('algo', v)}
-                  options={[
-                    {
-                      value: 'balanced',
-                      label: 'Power, then thrift',
-                      title: 'Max level, sensible duration, fewer ingredients',
-                    },
-                    { value: 'maximize', label: 'Power, then duration', title: 'Max level, longest duration' },
-                  ]}
-                />
-              </div>
-            )}
-
-            <Switch checked={settings.useSpecial} onChange={(v) => update('useSpecial', v)}>
-              Use fairies, star fragments & dragon parts
-            </Switch>
-          </section>
-
-          <section className="panel stats-panel" aria-label="Link's stats">
-            <div className="link-stat">
-              <span className="field-label">Heart containers</span>
-              <Stepper
-                label="heart containers"
-                value={settings.maxHearts}
-                min={3}
-                max={30}
-                onChange={(v) => update('maxHearts', v)}
-                size="sm"
-              />
-              <HeartRow quarters={settings.maxHearts * 4} />
-            </div>
-            <div className="link-stat">
-              <span className="field-label">Stamina</span>
-              <Stepper
-                label="stamina"
-                value={settings.maxStamina}
-                min={5}
-                max={15}
-                onChange={(v) => update('maxStamina', v)}
-                size="sm"
-                format={(v) => `${Math.floor(v / 5)}${['', '⅕', '⅖', '⅗', '⅘'][v % 5]}`}
-              />
-              <WheelRow fifths={settings.maxStamina} />
-            </div>
-          </section>
-
+        {step === 'armor' && (
           <ArmorHold
             armor={armor}
             onArmor={setArmor}
@@ -377,79 +373,148 @@ export default function App() {
             held={held}
             onUpgrade={upgraded}
           />
+        )}
 
-          <section className="panel results-panel" aria-labelledby="results-title">
-            <div className="results-head">
-              <h2 className="panel-title" id="results-title">
-                {view === 'all'
-                  ? 'Best per effect'
-                  : view === 'plan'
-                    ? 'Cooking plan'
-                    : view === 'sell'
-                      ? 'Cook to sell'
-                      : 'Best recipes'}
-              </h2>
-              <Segmented<ResultsView>
-                label="Show"
+        {step === 'cook' && (
+          <div className="cook">
+            <section className="panel cook-settings" aria-label="Cooking settings">
+              <div className="field">
+                <span className="field-label">Dish type</span>
+                <Segmented<Mode>
+                  label="Dish type"
+                  value={settings.mode}
+                  onChange={(v) => update('mode', v)}
+                  options={[
+                    { value: 'meals', label: 'Meals', title: 'Food only — no critters or monster parts' },
+                    { value: 'elixirs', label: 'Elixirs', title: 'Critters + monster parts' },
+                    { value: 'both', label: 'Both' },
+                  ]}
+                />
+              </div>
+              <div className="link-stat">
+                <span className="field-label">Heart containers</span>
+                <Stepper
+                  label="heart containers"
+                  value={settings.maxHearts}
+                  min={3}
+                  max={30}
+                  onChange={(v) => update('maxHearts', v)}
+                  size="sm"
+                />
+                <HeartRow quarters={settings.maxHearts * 4} />
+              </div>
+              <div className="link-stat">
+                <span className="field-label">Stamina</span>
+                <Stepper
+                  label="stamina"
+                  value={settings.maxStamina}
+                  min={5}
+                  max={15}
+                  onChange={(v) => update('maxStamina', v)}
+                  size="sm"
+                  format={(v) => `${Math.floor(v / 5)}${['', '⅕', '⅖', '⅗', '⅘'][v % 5]}`}
+                />
+                <WheelRow fifths={settings.maxStamina} />
+              </div>
+              <div className="cook-switches">
+                <Switch checked={settings.useSpecial} onChange={(v) => update('useSpecial', v)}>
+                  Use fairies, star fragments & dragon parts
+                </Switch>
+              </div>
+            </section>
+
+            <section className="panel results-panel">
+              <Tabs<ResultsView>
+                label="Cook"
+                idPrefix="cook"
                 value={view}
                 onChange={setView}
-                options={[
-                  {
-                    value: 'effect',
-                    label: KIND_META[settings.kind].label,
-                    title: 'Top 3 recipes for the selected effect',
-                  },
-                  { value: 'all', label: 'All effects', title: 'The best recipe for every effect' },
-                  { value: 'plan', label: 'Plan', title: 'What to cook to fill a loadout' },
-                  { value: 'sell', label: 'Sell', title: 'What to cook and sell for the most rupees' },
+                tabs={[
+                  { value: 'effect', label: VIEW_LABELS.effect, title: 'Pick an effect and see its top 3 recipes' },
+                  { value: 'all', label: VIEW_LABELS.all, title: 'The best recipe for every effect' },
+                  { value: 'plan', label: VIEW_LABELS.plan, title: 'What to cook to fill a loadout' },
+                  { value: 'sell', label: VIEW_LABELS.sell, title: 'What to cook and sell for the most rupees' },
                 ]}
               />
-            </div>
-            {view === 'sell' ? (
-              <Sell
-                state={forSale}
-                inventory={available}
-                keep={sellKeep}
-                onKeep={setSellKeep}
-                reserve={sellReserve}
-                onReserve={setSellReserve}
-                hasInventory={hasInventory}
-                holding={Object.keys(held).length > 0}
-                onSold={sold}
-              />
-            ) : view === 'plan' ? (
-              <Plan
-                state={planned}
-                loadout={loadout}
-                onLoadout={setLoadout}
-                armor={ownedArmor}
-                onArmor={setOwnedArmor}
-                settings={settings}
-                hasInventory={hasInventory}
-                onCook={cooked}
-              />
-            ) : view === 'all' ? (
-              <Suggestions
-                state={overview}
-                settings={settings}
-                hasInventory={hasInventory}
-                onOpen={openEffect}
-                onCook={cooked}
-              />
-            ) : (
-              <Results state={state} settings={settings} hasInventory={hasInventory} onCook={cooked} />
-            )}
-          </section>
-        </aside>
-
-        <Inventory
-          inventory={inventory}
-          kind={settings.kind}
-          held={held}
-          needs={holdOn ? needs : []}
-          onSet={setCount}
-          onClear={() => setInventory({})}
-        />
+              <div className="cook-panel" id="cook-panel" role="tabpanel" aria-labelledby={`cook-tab-${view}`}>
+                {view === 'effect' && (
+                  <div className="effect-picker">
+                    <div className="effects" role="radiogroup" aria-label="Effect">
+                      {KINDS.map((k) => (
+                        <button
+                          key={k}
+                          type="button"
+                          role="radio"
+                          aria-checked={settings.kind === k}
+                          className="effect"
+                          style={{ '--tone': `var(--k-${k})` } as React.CSSProperties}
+                          onClick={() => update('kind', k)}
+                          title={KIND_META[k].hint}
+                        >
+                          <KindIcon kind={k} size={20} />
+                          <span>{KIND_META[k].label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="hint">{KIND_META[settings.kind].hint}</p>
+                  </div>
+                )}
+                {showAlgo && (
+                  <div className="field field-inline">
+                    <span className="field-label">Optimize for</span>
+                    <Segmented<Algo>
+                      label="Optimize for"
+                      value={settings.algo}
+                      onChange={(v) => update('algo', v)}
+                      options={[
+                        {
+                          value: 'balanced',
+                          label: 'Power, then thrift',
+                          title: 'Max level, sensible duration, fewer ingredients',
+                        },
+                        { value: 'maximize', label: 'Power, then duration', title: 'Max level, longest duration' },
+                      ]}
+                    />
+                  </div>
+                )}
+                {view === 'sell' ? (
+                  <Sell
+                    state={forSale}
+                    inventory={available}
+                    keep={sellKeep}
+                    onKeep={setSellKeep}
+                    reserve={sellReserve}
+                    onReserve={setSellReserve}
+                    hasInventory={hasInventory}
+                    holding={Object.keys(held).length > 0}
+                    onSold={sold}
+                  />
+                ) : view === 'plan' ? (
+                  <Plan
+                    state={planned}
+                    loadout={loadout}
+                    onLoadout={setLoadout}
+                    armor={ownedArmor}
+                    onArmor={setOwnedArmor}
+                    settings={settings}
+                    hasInventory={hasInventory}
+                    onCook={cooked}
+                  />
+                ) : view === 'all' ? (
+                  <Suggestions
+                    state={overview}
+                    settings={settings}
+                    hasInventory={hasInventory}
+                    onOpen={openEffect}
+                    onCook={cooked}
+                  />
+                ) : (
+                  <Results state={state} settings={settings} hasInventory={hasInventory} onCook={cooked} />
+                )}
+              </div>
+            </section>
+          </div>
+        )}
       </main>
 
       <footer className="site-footer">

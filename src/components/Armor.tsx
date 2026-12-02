@@ -11,7 +11,6 @@ import {
 } from '../engine/armor';
 import { byGameOrder } from '../engine/data';
 import type { Inventory } from '../engine/types';
-import { usePersistentState } from '../hooks/usePersistentState';
 import { Switch } from './Controls';
 
 const SLOT_ORDER = { head: 0, body: 1, legs: 2 } as const;
@@ -57,7 +56,7 @@ function nextUpgrade(piece: ArmorPiece, level: number, inv: Inventory): string[]
 
 /**
  * Armor upgrades the user is saving for. They only declare the piece, its level and a goal;
- * the ingredients for the remaining Great Fairy upgrades are held back from every recipe.
+ * the materials for the remaining Great Fairy upgrades are held back from every recipe.
  */
 export function ArmorHold({
   armor,
@@ -79,8 +78,6 @@ export function ArmorHold({
   held: Inventory;
   onUpgrade: (pieceId: string) => void;
 }) {
-  const [open, setOpen] = usePersistentState<boolean>('armor-open', false, (v): v is boolean => typeof v === 'boolean');
-
   const tracked = ARMOR_GROUPS.map((g) => ({
     ...g,
     pieces: g.pieces.filter((p) => armor[p.id]).sort((a, b) => (g.set ? SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot] : 0)),
@@ -116,27 +113,29 @@ export function ArmorHold({
       : !holdOn
         ? 'Hold paused'
         : heldTotal > 0
-          ? `Holding ${heldTotal} ingredient${heldTotal === 1 ? '' : 's'}`
+          ? `Holding ${heldTotal} material${heldTotal === 1 ? '' : 's'}`
           : 'Nothing to hold yet';
 
   return (
-    <section className="panel armor-panel" aria-label="Armor upgrades">
-      <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-        <summary>
-          <Shield size={16} aria-hidden />
-          <span className="panel-title">Armor upgrades</span>
-          <span className="meta">{status}</span>
-        </summary>
+    <section className="panel armor-panel" aria-labelledby="armor-title">
+      <div className="armor-head">
+        <Shield size={16} aria-hidden />
+        <h2 className="panel-title" id="armor-title">
+          Armor upgrades
+        </h2>
+        <span className="meta">{status}</span>
+      </div>
 
-        <div className="armor-body">
+      <div className="armor-body">
+        <div className="armor-owned">
           <p className="hint">
-            Add the armor you're upgrading and its current level. The ingredients for the upgrades up to the goal are
-            kept out of every recipe and plan.
+            Add the armor you're upgrading and its current level. The materials for the upgrades up to the goal are kept
+            out of every recipe and plan.
           </p>
 
           {saving > 0 && (
             <Switch checked={holdOn} onChange={onHoldOn}>
-              Hold back upgrade ingredients
+              Hold back upgrade materials
             </Switch>
           )}
 
@@ -233,36 +232,36 @@ export function ArmorHold({
               })}
             </select>
           </label>
-
-          {sortedNeeds.length > 0 && (
-            <div className="armor-needs">
-              <h3 className="field-label">Still needed</h3>
-              <ul>
-                {sortedNeeds.map((n) => {
-                  const have = Math.min(inventory[n.id] ?? 0, n.qty);
-                  return (
-                    <li key={n.id} title={`For ${forText(n)}`} className={have >= n.qty ? 'is-done' : ''}>
-                      <span aria-hidden>{materialEmoji(n.id)}</span>
-                      <span className="armor-need-name">{materialName(n.id)}</span>
-                      <span className="armor-need-qty">
-                        {have >= n.qty ? (
-                          <>
-                            <Check size={12} aria-hidden /> {n.qty}
-                          </>
-                        ) : (
-                          <>
-                            {have} of {n.qty}
-                          </>
-                        )}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
         </div>
-      </details>
+
+        {sortedNeeds.length > 0 && (
+          <div className="armor-needs">
+            <h3 className="field-label">Still needed</h3>
+            <ul>
+              {sortedNeeds.map((n) => {
+                const have = Math.min(inventory[n.id] ?? 0, n.qty);
+                return (
+                  <li key={n.id} title={`For ${forText(n)}`} className={have >= n.qty ? 'is-done' : ''}>
+                    <span aria-hidden>{materialEmoji(n.id)}</span>
+                    <span className="armor-need-name">{materialName(n.id)}</span>
+                    <span className="armor-need-qty">
+                      {have >= n.qty ? (
+                        <>
+                          <Check size={12} aria-hidden /> {n.qty}
+                        </>
+                      ) : (
+                        <>
+                          {have} of {n.qty}
+                        </>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
