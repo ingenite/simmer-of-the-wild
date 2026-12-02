@@ -303,6 +303,28 @@ export default function App() {
     if (addsArmor) setArmor((a) => ({ ...a, [r.item]: { level: 0, goal: 0 } }));
   };
 
+  /** The plan's on-hand counts back to 0: one target, or all of them. The loadout keeps its preset. */
+  const clearHave = (target?: number) => {
+    const hit = loadout.targets.filter((t, i) => t.have > 0 && (target === undefined || i === target));
+    if (hit.length === 0) return;
+    setUndo({
+      before: inventory,
+      loadoutBefore: loadout,
+      message:
+        target === undefined ? (
+          <>Cleared every on-hand count</>
+        ) : (
+          <>
+            Cleared <strong>{KIND_META[loadout.targets[target].kind].label}</strong> on hand
+          </>
+        ),
+    });
+    setLoadout((l) => ({
+      ...l,
+      targets: l.targets.map((t, i) => (target === undefined || i === target ? { ...t, have: 0 } : t)),
+    }));
+  };
+
   const cooked = (recipe: Recipe, planTarget?: number) => {
     const before = inventory;
     const loadoutBefore = planTarget === undefined ? undefined : loadout;
@@ -576,6 +598,7 @@ export default function App() {
                     settings={settings}
                     hasInventory={hasInventory}
                     onCook={cooked}
+                    onClearHave={clearHave}
                   />
                 ) : view === 'all' ? (
                   <Suggestions

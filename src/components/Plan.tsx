@@ -1,4 +1,4 @@
-import { ArrowUp, ChefHat, FlaskConical, Plus, X } from 'lucide-react';
+import { ArrowUp, ChefHat, FlaskConical, Plus, RotateCcw, X } from 'lucide-react';
 import { useState } from 'react';
 import { MAX_POTENCY } from '../engine/cook';
 import { BY_ID } from '../engine/data';
@@ -64,6 +64,7 @@ function TargetRow({
   onChange,
   onMoveUp,
   onRemove,
+  onClearHave,
 }: {
   target: PlanTarget;
   index: number;
@@ -73,26 +74,39 @@ function TargetRow({
   onChange: (t: PlanTarget) => void;
   onMoveUp: () => void;
   onRemove: () => void;
+  onClearHave: () => void;
 }) {
   const s = statusOf(t, status);
   const label = KIND_META[t.kind].label;
   return (
     <li className={`target${open ? ' is-open' : ''}`} style={{ '--tone': `var(--k-${t.kind})` } as React.CSSProperties}>
-      <button
-        type="button"
-        className="target-head"
-        aria-expanded={open}
-        onClick={onToggle}
-        title={open ? 'Close' : `Edit ${label}`}
-      >
-        <KindIcon kind={t.kind} size={16} />
-        <span className="target-name">
-          <strong>{label}</strong> ×{t.count}
-          {threshold(t) && <span className="target-threshold"> · {threshold(t)}</span>}
-          {t.have > 0 && <span className="target-threshold"> · {t.have} on hand</span>}
-        </span>
-        <span className={`target-status tone-${s.tone}`}>{s.text}</span>
-      </button>
+      <div className="target-top">
+        <button
+          type="button"
+          className="target-head"
+          aria-expanded={open}
+          onClick={onToggle}
+          title={open ? 'Close' : `Edit ${label}`}
+        >
+          <KindIcon kind={t.kind} size={16} />
+          <span className="target-name">
+            <strong>{label}</strong> ×{t.count}
+            {threshold(t) && <span className="target-threshold"> · {threshold(t)}</span>}
+          </span>
+          <span className={`target-status tone-${s.tone}`}>{s.text}</span>
+        </button>
+        {t.have > 0 && (
+          <button
+            type="button"
+            className="chip target-have"
+            onClick={onClearHave}
+            title={`Set ${label} on hand to 0`}
+            aria-label={`${label}: ${t.have} on hand. Set to 0`}
+          >
+            {t.have} on hand <X size={12} aria-hidden />
+          </button>
+        )}
+      </div>
       {s.detail && <p className="target-detail">{s.detail}</p>}
       {open && (
         <div className="target-edit">
@@ -223,6 +237,7 @@ export function Plan({
   settings,
   hasInventory,
   onCook,
+  onClearHave,
 }: {
   state: OptimizerState<PlanOutcome>;
   loadout: Loadout;
@@ -232,6 +247,8 @@ export function Plan({
   settings: Settings;
   hasInventory: boolean;
   onCook: (r: Recipe, target: number) => void;
+  /** Sets one target's on-hand count to 0, or every target's when no index is given. */
+  onClearHave: (target?: number) => void;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const outcome = state.status === 'done' ? state.outcome : state.status === 'running' ? state.previous : undefined;
@@ -240,6 +257,7 @@ export function Plan({
   const running = state.status === 'running';
   const preset = PRESETS.find((p) => p.id === loadout.preset);
   const owned = new Set(armor);
+  const onHand = loadout.targets.reduce((a, t) => a + t.have, 0);
 
   const edit = (targets: PlanTarget[]) => onLoadout({ preset: null, targets });
   const setTarget = (i: number, t: PlanTarget) => edit(loadout.targets.map((x, j) => (j === i ? t : x)));
@@ -335,9 +353,20 @@ export function Plan({
       </section>
 
       <section aria-labelledby="targets-title" className="plan-targets">
-        <h3 className="field-label" id="targets-title">
-          Targets, highest priority first
-        </h3>
+        <div className="targets-head">
+          <h3 className="field-label" id="targets-title">
+            Targets, highest priority first
+          </h3>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={onHand === 0}
+            onClick={() => onClearHave()}
+            title="Set every target's on-hand count to 0, e.g. after eating your stock"
+          >
+            <RotateCcw size={14} aria-hidden /> Clear all on hand
+          </button>
+        </div>
         <ol className="targets">
           {loadout.targets.map((t, i) => (
             <TargetRow
@@ -350,6 +379,7 @@ export function Plan({
               onChange={(next) => setTarget(i, next)}
               onMoveUp={() => moveUp(i)}
               onRemove={() => remove(i)}
+              onClearHave={() => onClearHave(i)}
             />
           ))}
         </ol>
