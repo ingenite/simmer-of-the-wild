@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cook } from './cook';
 import { BY_ID, GAME_ORDER, INGREDIENTS, OTHER_MATERIALS } from './data';
-import { candidates, forEachCombination, optimize, suggest } from './optimize';
+import { candidates, forEachCombination, optimize, sortRecipe, suggest } from './optimize';
 import { isTimed, KINDS, type Recipe, type Settings } from './types';
 
 const r = (...names: string[]): Recipe => {
@@ -152,6 +152,11 @@ describe('data', () => {
     expect(at('Chickaloo Tree Nut')).toBe(at('Acorn') + 1);
     expect(at('Monster Extract')).toBe(at('Rock Salt') + 1);
     expect(GAME_ORDER.at(-1)?.name).toBe('Wood');
+  });
+
+  it('lists recipe ingredients in game order', () => {
+    const r = { 'fresh-milk': 1, 'mighty-thistle': 1, 'mighty-carp': 3 };
+    expect(sortRecipe(r).map(([id]) => id)).toEqual(['mighty-thistle', 'fresh-milk', 'mighty-carp']);
   });
 });
 

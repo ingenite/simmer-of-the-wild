@@ -1,5 +1,5 @@
 import { ChefHat, FlaskConical, Gem, Package } from 'lucide-react';
-import { BY_ID } from '../engine/data';
+import { BY_ID, byGameOrder } from '../engine/data';
 import { sortRecipe } from '../engine/optimize';
 import { sellPrice, type SellDish, type SellOutcome } from '../engine/sell';
 import type { Inventory, Recipe } from '../engine/types';
@@ -139,9 +139,7 @@ export function Sell({
   const running = state.status === 'running';
 
   const kept = new Set(keep);
-  const kinds = Object.keys(inventory).sort(
-    (a, b) => sellPrice(b) - sellPrice(a) || BY_ID[a].name.localeCompare(BY_ID[b].name),
-  );
+  const kinds = Object.keys(inventory).sort(byGameOrder);
   const selling = kinds.filter((id) => !kept.has(id)).length;
   const toggle = (id: string) => onKeep(kept.has(id) ? keep.filter((k) => k !== id) : [...keep, id]);
   const reservedCount = outcome ? Object.values(outcome.reserved).reduce((a, n) => a + n, 0) : 0;

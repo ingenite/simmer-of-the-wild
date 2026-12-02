@@ -1,5 +1,5 @@
 import { cook } from './cook';
-import { BY_ID } from './data';
+import { BY_ID, byGameOrder } from './data';
 import { plan, type PlanInput } from './plan';
 import { PRICES } from './prices';
 import type { Ingredient, Inventory, Recipe, Settings } from './types';
@@ -456,7 +456,7 @@ export function sellPlan(inv: Inventory, settings: Settings, input: SellInput): 
   const sortedDishes = [...dishes.values()].sort((a, b) => b.price - a.price || b.times - a.times);
   const raw = [...rawCounts]
     .map(([id, n]) => ({ id, n, price: sellPrice(id) }))
-    .sort((a, b) => b.price * b.n - a.price * a.n);
+    .sort((a, b) => byGameOrder(a.id, b.id));
   const total = sortedDishes.reduce((a, d) => a + d.price * d.times, 0) + raw.reduce((a, r) => a + r.price * r.n, 0);
   return { dishes: sortedDishes, raw, reserved, total, rawTotal, ms: performance.now() - t0 };
 }
