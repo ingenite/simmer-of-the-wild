@@ -39,6 +39,12 @@
         "url": "https://game8.co/games/LoZ-BotW/archives/293613",
         "license": "all rights reserved; numbers only",
         "use": "tie-breaker for Hero of Time and Soldier tier 3"
+      },
+      {
+        "name": "Zelda Wiki, Set Bonus (via MediaWiki API) and the Fierce Deity / Barbarian piece pages",
+        "url": "https://zeldawiki.wiki/wiki/Set_Bonus",
+        "license": "CC BY-SA",
+        "use": "setBonuses (accessed 2026-12-02); defense for Fierce Deity Mask and Armor"
       }
     ],
     "confidence": "High. Datamine and Zelda Wiki agree on every piece except 8 (Hero of Time x3, Hero of Winds x3, Soldier Armor/Greaves tier 3); in each case a third source sides with the datamine, so the datamine values are used and the wiki value is recorded in `disagreement`. Defense values come from Zelda Wiki only.",
@@ -4950,7 +4956,15 @@
       "set": "Fierce Deity Set",
       "slot": "head",
       "actor": "Armor_225_Head",
-      "defense": null,
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
       "tiers": [
         {
           "tier": 1,
@@ -5008,7 +5022,8 @@
           ],
           "rupees": 0
         }
-      ]
+      ],
+      "defenseSource": "Zelda Wiki infobox strength (accessed 2026-12-02); not in the datamine pass"
     },
     {
       "id": "fierce-deity-boots",
@@ -5082,7 +5097,15 @@
       "set": "Fierce Deity Set",
       "slot": "body",
       "actor": "Armor_225_Upper",
-      "defense": null,
+      "defense": {
+        "base": 3,
+        "tiers": [
+          5,
+          8,
+          12,
+          20
+        ]
+      },
       "tiers": [
         {
           "tier": 1,
@@ -5140,7 +5163,8 @@
           ],
           "rupees": 0
         }
-      ]
+      ],
+      "defenseSource": "Zelda Wiki infobox strength (accessed 2026-12-02); not in the datamine pass"
     },
     {
       "id": "cap-of-the-hero",
@@ -5415,5 +5439,105 @@
         "Item_Ore_D"
       ]
     }
+  },
+  "setBonuses": {
+    "requirement": "Wear all three pieces of the set, each enhanced to at least ★2 by a Great Fairy (stated on the Barbarian Helm page; the Set Bonus page says this is the usual rule and marks every upgradable BotW set ★★).",
+    "noBonus": [
+      "Hylian Set",
+      "Soldier's Set"
+    ],
+    "noBonusNote": "Not listed on the Set Bonus page for BotW; the page does not say so explicitly.",
+    "bonuses": [
+      {
+        "bonus": "Master Sword Beam Up",
+        "effect": "Master Sword beams deal 50% more damage",
+        "sets": [
+          "Hero of the Wild Set",
+          "Hero of Time Set",
+          "Hero of Winds Set",
+          "Hero of Twilight Set",
+          "Hero of the Sky Set",
+          "Hero Set"
+        ]
+      },
+      {
+        "bonus": "Swim Dash Stamina Up",
+        "effect": "Swim dashes and spins cost 75% less stamina",
+        "sets": [
+          "Zora Set"
+        ]
+      },
+      {
+        "bonus": "Shock Damage Resist",
+        "effect": "Works like level-2 shock resistance",
+        "sets": [
+          "Desert Voe Set"
+        ]
+      },
+      {
+        "bonus": "Unfreezable",
+        "effect": "Immune to ice attacks and freezing (not to cold weather or water)",
+        "sets": [
+          "Snowquill Set"
+        ]
+      },
+      {
+        "bonus": "Fireproof",
+        "effect": "Immune to fire damage (not to heat, scorching weather or lava)",
+        "sets": [
+          "Flamebreaker Set (Fireproof Armor)"
+        ]
+      },
+      {
+        "bonus": "Night Speed Up",
+        "effect": "Run 20% faster from 9pm to 4am",
+        "sets": [
+          "Stealth Set"
+        ]
+      },
+      {
+        "bonus": "Climb Jump Stamina Up",
+        "effect": "Jumping while climbing costs half the stamina",
+        "sets": [
+          "Climbing Set"
+        ]
+      },
+      {
+        "bonus": "Bone Atk. Up",
+        "effect": "Bone weapons deal 80% more damage",
+        "sets": [
+          "Radiant Set"
+        ]
+      },
+      {
+        "bonus": "Stal Disguise",
+        "effect": "Stal monsters ignore Link unless attacked",
+        "sets": [
+          "Radiant Set"
+        ]
+      },
+      {
+        "bonus": "Ancient Proficiency",
+        "effect": "Ancient weapons deal 80% more damage; a Divine Beast helm can replace the Ancient Helm",
+        "sets": [
+          "Ancient Set"
+        ]
+      },
+      {
+        "bonus": "Unshockable",
+        "effect": "Immune to electricity and lightning",
+        "sets": [
+          "Rubber Set"
+        ]
+      },
+      {
+        "bonus": "Charge Atk. Stamina Up",
+        "effect": "Charge attacks cost half the stamina",
+        "sets": [
+          "Barbarian Set",
+          "Fierce Deity Set"
+        ]
+      }
+    ]
   }
 }

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ARMOR_GROUPS, ARMOR_PIECES, materialsNeeded, upgradeCost, withhold, PIECE_BY_ID } from './armor';
+import {
+  ARMOR_DEFENSE,
+  ARMOR_GROUPS,
+  ARMOR_PIECES,
+  materialsNeeded,
+  upgradeCost,
+  withhold,
+  PIECE_BY_ID,
+  SET_BONUSES,
+} from './armor';
 import { ITEM_BY_ID, OTHER_MATERIALS } from './data';
 import { ARMOR_IDS } from './loadouts';
 import researchJson from '../../research/armor-upgrades.json?raw';
@@ -10,8 +19,14 @@ interface ResearchPiece {
   set: string | null;
   slot: string;
   tiers: { tier: number; materials: { id: string; qty: number }[]; rupees: number }[];
+  defense: { base: number; tiers: number[] } | null;
 }
-const research = JSON.parse(researchJson) as { pieces: ResearchPiece[]; materialsNotInDataTs: Record<string, unknown> };
+const research = JSON.parse(researchJson) as {
+  pieces: ResearchPiece[];
+  materialsNotInDataTs: Record<string, unknown>;
+  setBonuses: { bonuses: { bonus: string; effect: string; sets: string[] }[] };
+};
+const setName = (s: string) => s.replace(/ Set.*$/, '');
 
 describe('armor data', () => {
   it('matches research/armor-upgrades.json', () => {
@@ -31,6 +46,18 @@ describe('armor data', () => {
     for (const id of Object.keys(research.materialsNotInDataTs)) expect(others, id).toContain(id);
     for (const p of ARMOR_PIECES)
       for (const tier of p.tiers) for (const [id] of tier) expect(ITEM_BY_ID[id], id).toBeTruthy();
+  });
+
+  it('has the defense and set bonuses from research', () => {
+    const defense = Object.fromEntries(
+      research.pieces.filter((p) => p.defense).map((p) => [p.id, [p.defense!.base, ...p.defense!.tiers]]),
+    );
+    expect(ARMOR_DEFENSE).toEqual(defense);
+    expect(SET_BONUSES).toEqual(
+      research.setBonuses.bonuses.map((b) => ({ name: b.bonus, effect: b.effect, sets: b.sets.map(setName) })),
+    );
+    const sets = new Set(ARMOR_PIECES.map((p) => p.set));
+    for (const b of SET_BONUSES) for (const s of b.sets) expect(sets.has(s), s).toBe(true);
   });
 
   it('covers the cooking plan armor that can be upgraded', () => {

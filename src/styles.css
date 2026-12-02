@@ -2113,3 +2113,160 @@ button:disabled {
     grid-row: auto;
   }
 }
+
+/* ───────── Inventory list layout ───────── */
+
+/* Columns fill top to bottom, so Tab (page order) runs down a column, then on to the next. */
+.inv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 230px;
+  column-gap: 28px;
+}
+
+.inv-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+  break-inside: avoid;
+}
+
+.inv-list input {
+  width: 56px;
+  flex: none;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+
+.inv-list input::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.inv-list input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.inv-list label {
+  font-size: 14px;
+  color: var(--muted);
+  cursor: text;
+}
+
+.inv-list li.has label {
+  color: var(--text);
+  font-weight: 550;
+}
+
+.inv-list li.has input {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+/* ───────── Armor detailed view ───────── */
+
+.armor-head .segmented {
+  min-width: 190px;
+}
+
+.armor-item.is-detailed {
+  padding: 6px 0;
+}
+
+.armor-item.is-detailed + .armor-item.is-detailed {
+  border-top: 1px solid var(--border);
+}
+
+.armor-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.armor-detail-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.armor-cost {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.armor-cost li {
+  white-space: nowrap;
+}
+
+.armor-cost-qty {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.armor-cost li.is-ok .armor-cost-qty {
+  color: var(--accent);
+}
+
+.armor-cost li.is-short .armor-cost-qty {
+  color: var(--heart);
+}
+
+.armor-def {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.armor-def strong {
+  color: var(--accent);
+}
+
+.armor-def.is-unknown {
+  font-style: italic;
+}
+
+.armor-bonus {
+  margin: 2px 0 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.armor-bonus.is-active {
+  background: var(--accent-soft);
+}
+
+.armor-bonus-status {
+  color: var(--muted);
+}
+
+.armor-bonus.is-active .armor-bonus-status {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.armor-bonus.is-none {
+  color: var(--muted);
+}

@@ -102,6 +102,107 @@ export const ARMOR_PIECES: ArmorPiece[] = [
   { id: 'tunic-of-the-hero', name: 'Tunic of the Hero', set: 'Hero', slot: 'body', tiers: [[['ruby', 1], ['star-fragment', 1]], [['ruby', 3], ['star-fragment', 1]], [['ruby', 5], ['star-fragment', 1]], [['ruby', 10], ['star-fragment', 1]]] },
 ];
 
+/** Defense at base, then ★1…★4. Transcribed from research/armor-upgrades.json; missing pieces have no data yet. */
+// prettier-ignore
+export const ARMOR_DEFENSE: Record<string, readonly number[]> = {
+  'hylian-hood': [3, 5, 8, 12, 20],
+  'hylian-trousers': [3, 5, 8, 12, 20],
+  'hylian-tunic': [3, 5, 8, 12, 20],
+  'cap-of-the-wild': [4, 7, 12, 18, 28],
+  'trousers-of-the-wild': [4, 7, 12, 18, 28],
+  'tunic-of-the-wild': [4, 7, 12, 18, 28],
+  'zora-helm': [3, 5, 8, 12, 20],
+  'zora-greaves': [3, 5, 8, 12, 20],
+  'zora-armor': [3, 5, 8, 12, 20],
+  'desert-voe-headband': [3, 5, 8, 12, 20],
+  'desert-voe-trousers': [3, 5, 8, 12, 20],
+  'desert-voe-spaulder': [3, 5, 8, 12, 20],
+  'snowquill-headdress': [3, 5, 8, 12, 20],
+  'snowquill-trousers': [3, 5, 8, 12, 20],
+  'snowquill-tunic': [3, 5, 8, 12, 20],
+  'flamebreaker-helm': [3, 5, 8, 12, 20],
+  'flamebreaker-boots': [3, 5, 8, 12, 20],
+  'flamebreaker-armor': [3, 5, 8, 12, 20],
+  'stealth-mask': [2, 4, 6, 9, 16],
+  'stealth-tights': [2, 4, 6, 9, 16],
+  'stealth-chest-guard': [2, 4, 6, 9, 16],
+  'climbers-bandanna': [3, 5, 8, 12, 20],
+  'climbing-boots': [3, 5, 8, 12, 20],
+  'climbing-gear': [3, 5, 8, 12, 20],
+  'radiant-mask': [3, 5, 8, 12, 20],
+  'radiant-tights': [3, 5, 8, 12, 20],
+  'radiant-shirt': [3, 5, 8, 12, 20],
+  'soldiers-helm': [4, 7, 12, 18, 28],
+  'soldiers-greaves': [4, 7, 12, 18, 28],
+  'soldiers-armor': [4, 7, 12, 18, 28],
+  'ancient-helm': [4, 7, 12, 18, 28],
+  'ancient-greaves': [4, 7, 12, 18, 28],
+  'ancient-cuirass': [4, 7, 12, 18, 28],
+  'diamond-circlet': [4, 7, 12, 18, 28],
+  'ruby-circlet': [3, 5, 8, 12, 20],
+  'sapphire-circlet': [3, 5, 8, 12, 20],
+  'topaz-earrings': [3, 5, 8, 12, 20],
+  'opal-earrings': [3, 5, 8, 12, 20],
+  'amber-earrings': [4, 7, 12, 18, 28],
+  'rubber-helm': [3, 5, 8, 12, 20],
+  'rubber-tights': [3, 5, 8, 12, 20],
+  'rubber-armor': [3, 5, 8, 12, 20],
+  'sand-boots': [3, 5, 8, 12, 20],
+  'champions-tunic': [5, 8, 14, 22, 32],
+  'snow-boots': [3, 5, 8, 12, 20],
+  'vah-ruta-divine-helm': [4, 7, 12, 18, 28],
+  'vah-medoh-divine-helm': [4, 7, 12, 18, 28],
+  'vah-rudania-divine-helm': [4, 7, 12, 18, 28],
+  'vah-naboris-divine-helm': [4, 7, 12, 18, 28],
+  'cap-of-time': [3, 5, 8, 12, 20],
+  'trousers-of-time': [3, 5, 8, 12, 20],
+  'tunic-of-time': [3, 5, 8, 12, 20],
+  'cap-of-the-wind': [3, 5, 8, 12, 20],
+  'trousers-of-the-wind': [3, 5, 8, 12, 20],
+  'tunic-of-the-wind': [3, 5, 8, 12, 20],
+  'cap-of-twilight': [3, 5, 8, 12, 20],
+  'trousers-of-twilight': [3, 5, 8, 12, 20],
+  'tunic-of-twilight': [3, 5, 8, 12, 20],
+  'cap-of-the-sky': [3, 5, 8, 12, 20],
+  'trousers-of-the-sky': [3, 5, 8, 12, 20],
+  'tunic-of-the-sky': [3, 5, 8, 12, 20],
+  'sheiks-mask': [2, 4, 6, 9, 16],
+  'fierce-deity-mask': [3, 5, 8, 12, 20],
+  'fierce-deity-armor': [3, 5, 8, 12, 20],
+  'cap-of-the-hero': [3, 5, 8, 12, 20],
+  'trousers-of-the-hero': [3, 5, 8, 12, 20],
+  'tunic-of-the-hero': [3, 5, 8, 12, 20],
+};
+
+export interface SetBonus {
+  name: string;
+  effect: string;
+  /** Set names as in ArmorPiece.set. */
+  sets: string[];
+}
+
+/** Breath of the Wild set bonuses, from research/armor-upgrades.json `setBonuses` (Zelda Wiki). */
+// prettier-ignore
+export const SET_BONUSES: SetBonus[] = [
+  { name: "Master Sword Beam Up", effect: "Master Sword beams deal 50% more damage", sets: ["Hero of the Wild", "Hero of Time", "Hero of Winds", "Hero of Twilight", "Hero of the Sky", "Hero"] },
+  { name: "Swim Dash Stamina Up", effect: "Swim dashes and spins cost 75% less stamina", sets: ["Zora"] },
+  { name: "Shock Damage Resist", effect: "Works like level-2 shock resistance", sets: ["Desert Voe"] },
+  { name: "Unfreezable", effect: "Immune to ice attacks and freezing (not to cold weather or water)", sets: ["Snowquill"] },
+  { name: "Fireproof", effect: "Immune to fire damage (not to heat, scorching weather or lava)", sets: ["Flamebreaker"] },
+  { name: "Night Speed Up", effect: "Run 20% faster from 9pm to 4am", sets: ["Stealth"] },
+  { name: "Climb Jump Stamina Up", effect: "Jumping while climbing costs half the stamina", sets: ["Climbing"] },
+  { name: "Bone Atk. Up", effect: "Bone weapons deal 80% more damage", sets: ["Radiant"] },
+  { name: "Stal Disguise", effect: "Stal monsters ignore Link unless attacked", sets: ["Radiant"] },
+  { name: "Ancient Proficiency", effect: "Ancient weapons deal 80% more damage; a Divine Beast helm can replace the Ancient Helm", sets: ["Ancient"] },
+  { name: "Unshockable", effect: "Immune to electricity and lightning", sets: ["Rubber"] },
+  { name: "Charge Atk. Stamina Up", effect: "Charge attacks cost half the stamina", sets: ["Barbarian", "Fierce Deity"] },
+];
+
+/** A set bonus needs all three pieces worn, each at ★2 or higher. */
+export const SET_BONUS_LEVEL = 2;
+
+export const setBonusesFor = (set: string | null) => (set ? SET_BONUSES.filter((b) => b.sets.includes(set)) : []);
+
 export const PIECE_BY_ID: Record<string, ArmorPiece> = Object.fromEntries(ARMOR_PIECES.map((p) => [p.id, p]));
 
 /** Upgradable pieces grouped for pickers: sets in table order, then the standalone pieces. */

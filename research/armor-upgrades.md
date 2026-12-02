@@ -39,6 +39,20 @@ Accessed 2026-11-28.
 
 The other 63 pieces match exactly. The automated check also flagged plural spellings ("Shards of …", "Hinox Teeth"), which are not real differences.
 
+## Set bonuses
+
+From Zelda Wiki [Set Bonus](https://zeldawiki.wiki/wiki/Set_Bonus) (CC BY-SA, MediaWiki API, accessed 2026-12-02), paraphrased. JSON: `setBonuses`.
+
+- **Rule:** wear all three pieces, each at ★2 or higher (spelled out on the Barbarian Helm page; the Set Bonus page calls it the usual rule).
+- Master Sword Beam Up (+50% beam damage): Hero of the Wild, Hero of Time, Hero of Winds, Hero of Twilight, Hero of the Sky, Hero.
+- Swim Dash Stamina Up (−75% stamina): Zora. Shock Damage Resist (like level-2 shock resistance): Desert Voe. Unfreezable: Snowquill. Fireproof (fire only, not heat or lava): Flamebreaker. Night Speed Up (+20% run speed, 9pm–4am): Stealth. Climb Jump Stamina Up (half stamina): Climbing.
+- Bone Atk. Up (+80% bone weapons) and Stal Disguise: Radiant. Ancient Proficiency (+80% ancient weapons; a Divine Beast helm can stand in for the Ancient Helm): Ancient. Unshockable: Rubber. Charge Atk. Stamina Up (half stamina): Barbarian, Fierce Deity.
+- **No bonus listed:** Hylian, Soldier's (absent from the page; not stated outright).
+
+## Defense gaps
+
+Fierce Deity Mask and Armor defense (3 / 5 / 8 / 12 / 20) was added from the Zelda Wiki infoboxes on 2026-12-02 (`defenseSource`). Barbarian pieces (wiki gives only the range 3–20) and Fierce Deity Boots (base 3 only) are still missing per-level values.
+
 ## Materials not in data.ts
 
 These are referenced by their proposed slug: `amber`, `opal`, `luminous-stone`, `topaz`, `ruby`, `sapphire`, `diamond`, `flint`. Everything else, including monster parts, dragon parts, Star Fragment, critters and plants, uses an existing `data.ts` id.
