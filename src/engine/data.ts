@@ -1,4 +1,4 @@
-import type { Category, Group, Ingredient, Kind } from './types';
+import type { Category, Group, Ingredient, Item, Kind, OtherMaterial } from './types';
 
 /*
  * Breath of the Wild ingredient table.
@@ -275,42 +275,91 @@ export const INGREDIENTS: Ingredient[] = defs.map((d, rank) => ({
 
 export const BY_ID: Record<string, Ingredient> = Object.fromEntries(INGREDIENTS.map((i) => [i.id, i]));
 
-/** The order the in-game "Sort" button arranges materials (Breath of the Wild). */
-// prettier-ignore
-const GAME_ORDER_NAMES = [
-  'Hearty Durian', 'Palm Fruit', 'Apple', 'Wildberry', 'Hydromelon', 'Spicy Pepper', 'Voltfruit',
-  'Fleet-Lotus Seeds', 'Mighty Bananas', 'Big Hearty Truffle', 'Hearty Truffle', 'Hylian Shroom',
-  'Endura Shroom', 'Stamella Shroom', 'Chillshroom', 'Sunshroom', 'Zapshroom', 'Rushroom', 'Razorshroom',
-  'Ironshroom', 'Silent Shroom', 'Big Hearty Radish', 'Hearty Radish', 'Endura Carrot', 'Hyrule Herb',
-  'Swift Carrot', 'Fortified Pumpkin', 'Cool Safflina', 'Warm Safflina', 'Electric Safflina', 'Swift Violet',
-  'Mighty Thistle', 'Armoranth', 'Blue Nightshade', 'Silent Princess', 'Raw Gourmet Meat', 'Raw Whole Bird',
-  'Raw Prime Meat', 'Raw Bird Thigh', 'Raw Meat', 'Raw Bird Drumstick', 'Courser Bee Honey', 'Hylian Rice',
-  'Acorn', 'Chickaloo Tree Nut', 'Bird Egg', 'Tabantha Wheat', 'Fresh Milk', 'Cane Sugar', 'Goat Butter',
-  'Goron Spice', 'Rock Salt', 'Star Fragment',
-  "Dinraal's Scale", "Naydra's Scale", "Farosh's Scale", "Dinraal's Claw", "Naydra's Claw", "Farosh's Claw",
-  "Shard of Dinraal's Fang", "Shard of Naydra's Fang", "Shard of Farosh's Fang",
-  "Shard of Dinraal's Horn", "Shard of Naydra's Horn", "Shard of Farosh's Horn",
-  'Hearty Salmon', 'Hearty Bass', 'Hyrule Bass', 'Staminoka Bass', 'Chillfin Trout', 'Sizzlefin Trout',
-  'Voltfin Trout', 'Stealthfin Trout', 'Mighty Carp', 'Armored Carp', 'Sanke Carp', 'Mighty Porgy',
-  'Armored Porgy', 'Sneaky River Snail', 'Hearty Blueshell Snail', 'Razorclaw Crab', 'Ironshell Crab',
-  'Bright-Eyed Crab', 'Fairy', 'Winterwing Butterfly', 'Summerwing Butterfly', 'Thunderwing Butterfly',
-  'Smotherwing Butterfly', 'Cold Darner', 'Warm Darner', 'Electric Darner', 'Restless Cricket',
-  'Bladed Rhino Beetle', 'Rugged Rhino Beetle', 'Energetic Rhino Beetle', 'Sunset Firefly', 'Hot-Footed Frog',
-  'Tireless Frog', 'Hightail Lizard', 'Hearty Lizard', 'Fireproof Lizard',
-  'Bokoblin Horn', 'Bokoblin Fang', 'Bokoblin Guts', 'Moblin Horn', 'Moblin Fang', 'Moblin Guts',
-  'Lizalfos Horn', 'Lizalfos Talon', 'Lizalfos Tail', 'Icy Lizalfos Tail', 'Red Lizalfos Tail',
-  'Yellow Lizalfos Tail', 'Lynel Horn', 'Lynel Hoof', 'Lynel Guts', 'Chuchu Jelly', 'White Chuchu Jelly',
-  'Red Chuchu Jelly', 'Yellow Chuchu Jelly', 'Keese Wing', 'Ice Keese Wing', 'Fire Keese Wing',
-  'Electric Keese Wing', 'Keese Eyeball', 'Octorok Tentacle', 'Octorok Eyeball', 'Octo Balloon',
-  'Molduga Fin', 'Molduga Guts', 'Hinox Toenail', 'Hinox Tooth', 'Hinox Guts', 'Ancient Screw',
-  'Ancient Spring', 'Ancient Gear', 'Ancient Shaft', 'Ancient Core', 'Giant Ancient Core',
+/**
+ * Materials tracked for armor upgrades and crafting that the optimizer never cooks: ores and wood aren't edible,
+ * and Monster Extract's random effects aren't modelled.
+ */
+export const OTHER_MATERIALS: OtherMaterial[] = [
+  { id: 'monster-extract', name: 'Monster Extract', emoji: '🧪', note: 'random effects · not used in recipes' },
+  { id: 'flint', name: 'Flint', emoji: '🪨', note: 'ore' },
+  { id: 'amber', name: 'Amber', emoji: '🟠', note: 'ore' },
+  { id: 'opal', name: 'Opal', emoji: '🫧', note: 'ore' },
+  { id: 'luminous-stone', name: 'Luminous Stone', emoji: '💠', note: 'ore' },
+  { id: 'topaz', name: 'Topaz', emoji: '🟡', note: 'ore' },
+  { id: 'ruby', name: 'Ruby', emoji: '🔴', note: 'ore' },
+  { id: 'sapphire', name: 'Sapphire', emoji: '🔵', note: 'ore' },
+  { id: 'diamond', name: 'Diamond', emoji: '💎', note: 'ore' },
+  { id: 'wood', name: 'Wood', emoji: '🪵', note: 'bundle' },
 ];
 
-export const GAME_ORDER: Ingredient[] = GAME_ORDER_NAMES.map((name) => {
-  const ing = BY_ID[slug(name)];
-  if (!ing) throw new Error(`GAME_ORDER: unknown ingredient ${name}`);
-  return ing;
+/** Every inventory item: cooking ingredients plus OTHER_MATERIALS. */
+export const ITEM_BY_ID: Record<string, Item> = {
+  ...BY_ID,
+  ...Object.fromEntries(OTHER_MATERIALS.map((m) => [m.id, m])),
+};
+
+export const isIngredient = (item: Item): item is Ingredient => 'category' in item;
+
+/**
+ * The order the in-game "Sort" button arranges the Materials pouch (Breath of the Wild), from the decompiled
+ * comparator (zeldaret/botw `compareMaterial`): first by category, in the order of the comments below (the first
+ * matching cook tag wins, so Rock Salt, Monster Extract, the Star Fragment and dragon parts sort as spices), then by
+ * raw hearts restored, most first, then by the actor's `sortKey` (leoetlino/botw ActorMeta).
+ */
+// prettier-ignore
+const GAME_ORDER_NAMES = [
+  // Fruit
+  'Hearty Durian', 'Palm Fruit', 'Apple', 'Wildberry', 'Hydromelon', 'Spicy Pepper', 'Voltfruit', 'Fleet-Lotus Seeds',
+  'Mighty Bananas',
+  // Mushrooms
+  'Big Hearty Truffle', 'Hearty Truffle', 'Endura Shroom', 'Hylian Shroom', 'Stamella Shroom', 'Chillshroom',
+  'Sunshroom', 'Zapshroom', 'Rushroom', 'Razorshroom', 'Ironshroom', 'Silent Shroom',
+  // Plants
+  'Big Hearty Radish', 'Hearty Radish', 'Endura Carrot', 'Hyrule Herb', 'Swift Carrot', 'Fortified Pumpkin',
+  'Cool Safflina', 'Warm Safflina', 'Electric Safflina', 'Swift Violet', 'Mighty Thistle', 'Armoranth',
+  'Blue Nightshade', 'Silent Princess',
+  // Meat
+  'Raw Gourmet Meat', 'Raw Whole Bird', 'Raw Prime Meat', 'Raw Bird Thigh', 'Raw Meat', 'Raw Bird Drumstick',
+  // Spices (then by raw HP: Fresh Milk 2 > Acorn 1), Monster Extract, Star Fragment, dragon parts
+  'Courser Bee Honey', 'Hylian Rice', 'Bird Egg', 'Tabantha Wheat', 'Fresh Milk', 'Acorn', 'Chickaloo Tree Nut',
+  'Cane Sugar', 'Goat Butter', 'Goron Spice', 'Rock Salt', 'Monster Extract', 'Star Fragment', "Dinraal's Scale",
+  "Dinraal's Claw", "Shard of Dinraal's Fang", "Shard of Dinraal's Horn", "Naydra's Scale", "Naydra's Claw",
+  "Shard of Naydra's Fang", "Shard of Naydra's Horn", "Farosh's Scale", "Farosh's Claw", "Shard of Farosh's Fang",
+  "Shard of Farosh's Horn",
+  // Fish, snails, crabs
+  'Hearty Salmon', 'Hearty Blueshell Snail', 'Hearty Bass', 'Hyrule Bass', 'Staminoka Bass', 'Chillfin Trout',
+  'Sizzlefin Trout', 'Voltfin Trout', 'Stealthfin Trout', 'Mighty Carp', 'Armored Carp', 'Sanke Carp', 'Mighty Porgy',
+  'Armored Porgy', 'Sneaky River Snail', 'Razorclaw Crab', 'Ironshell Crab', 'Bright-Eyed Crab',
+  // Fairy
+  'Fairy',
+  // Critters
+  'Winterwing Butterfly', 'Summerwing Butterfly', 'Thunderwing Butterfly', 'Smotherwing Butterfly', 'Cold Darner',
+  'Warm Darner', 'Electric Darner', 'Restless Cricket', 'Bladed Rhino Beetle', 'Rugged Rhino Beetle',
+  'Energetic Rhino Beetle', 'Sunset Firefly', 'Hot-Footed Frog', 'Tireless Frog', 'Hightail Lizard', 'Hearty Lizard',
+  'Fireproof Lizard',
+  // Ores
+  'Flint', 'Amber', 'Opal', 'Luminous Stone', 'Topaz', 'Ruby', 'Sapphire', 'Diamond',
+  // Monster parts
+  'Bokoblin Horn', 'Bokoblin Fang', 'Bokoblin Guts', 'Moblin Horn', 'Moblin Fang', 'Moblin Guts', 'Lizalfos Horn',
+  'Lizalfos Talon', 'Lizalfos Tail', 'Icy Lizalfos Tail', 'Red Lizalfos Tail', 'Yellow Lizalfos Tail', 'Lynel Horn',
+  'Lynel Hoof', 'Lynel Guts', 'Chuchu Jelly', 'White Chuchu Jelly', 'Red Chuchu Jelly', 'Yellow Chuchu Jelly',
+  'Keese Wing', 'Ice Keese Wing', 'Fire Keese Wing', 'Electric Keese Wing', 'Keese Eyeball', 'Octorok Tentacle',
+  'Octorok Eyeball', 'Octo Balloon', 'Molduga Fin', 'Molduga Guts', 'Hinox Toenail', 'Hinox Tooth', 'Hinox Guts',
+  'Ancient Screw', 'Ancient Spring', 'Ancient Gear', 'Ancient Shaft', 'Ancient Core', 'Giant Ancient Core',
+  // Wood
+  'Wood',
+];
+
+export const GAME_ORDER: Item[] = GAME_ORDER_NAMES.map((name) => {
+  const item = ITEM_BY_ID[slug(name)];
+  if (!item) throw new Error(`GAME_ORDER: unknown item ${name}`);
+  return item;
 });
+
+const GAME_RANK: Record<string, number> = Object.fromEntries(GAME_ORDER.map((item, i) => [item.id, i]));
+
+/** Compares item ids by the in-game sort order. */
+export const byGameOrder = (a: string, b: string) => (GAME_RANK[a] ?? Infinity) - (GAME_RANK[b] ?? Infinity);
 
 export const GROUPS: { id: Group; label: string; description?: string }[] = [
   { id: 'none', label: 'No effect', description: 'Hearts & filler' },

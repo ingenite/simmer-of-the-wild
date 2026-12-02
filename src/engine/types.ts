@@ -87,6 +87,18 @@ export interface Ingredient {
   family?: 'horn' | 'fang' | 'guts' | 'scale' | 'claw' | 'dragonFang' | 'dragonHorn' | 'star';
 }
 
+/** An inventory item that isn't a cooking ingredient (ores, wood, Monster Extract). */
+export interface OtherMaterial {
+  id: string;
+  name: string;
+  emoji: string;
+  /** Short description for the inventory tile. */
+  note: string;
+}
+
+/** Anything the inventory tracks. */
+export type Item = Ingredient | OtherMaterial;
+
 export type Mode = 'meals' | 'elixirs' | 'both';
 export type Algo = 'balanced' | 'maximize';
 

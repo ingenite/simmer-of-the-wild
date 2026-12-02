@@ -1,8 +1,8 @@
 import { Minus, Plus, Search, Shield, Trash2, X } from 'lucide-react';
 import { memo, useMemo, useState } from 'react';
 import { PIECE_BY_ID, type Need } from '../engine/armor';
-import { GAME_ORDER, GROUPS, INGREDIENTS } from '../engine/data';
-import type { Group, Ingredient, Inventory as Inv, Kind } from '../engine/types';
+import { GAME_ORDER, GROUPS, INGREDIENTS, isIngredient, OTHER_MATERIALS } from '../engine/data';
+import type { Group, Inventory as Inv, Item, Kind } from '../engine/types';
 import { isTimed } from '../engine/types';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { Segmented, Switch } from './Controls';
@@ -13,7 +13,9 @@ const isView = (v: unknown): v is View => v === 'game' || v === 'effect';
 
 const MAX = 999;
 
-function describe(i: Ingredient): string {
+function describe(item: Item): string {
+  if (!isIngredient(item)) return item.note;
+  const i = item;
   const parts: string[] = [];
   if (i.hearts > 0) parts.push(`♥ ${i.hearts % 4 === 0 ? i.hearts / 4 : (i.hearts / 4).toFixed(2).replace(/0$/, '')}`);
   switch (i.kind) {
@@ -42,8 +44,9 @@ function describe(i: Ingredient): string {
   return parts.join(' · ');
 }
 
-/** Is this ingredient useful for the effect being cooked? */
-function relevant(i: Ingredient, kind: Kind): boolean {
+/** Is this item useful for the effect being cooked? */
+function relevant(i: Item, kind: Kind): boolean {
+  if (!isIngredient(i)) return false;
   if (i.kind === kind && kind !== 'neutral') return true;
   if (kind === 'neutral') return i.hearts > 0 && i.category !== 'monster';
   if (isTimed(kind)) return i.kind === 'neutral' && i.category !== 'fairy';
@@ -59,7 +62,7 @@ const Tile = memo(function Tile({
   heldFor,
   onSet,
 }: {
-  ing: Ingredient;
+  ing: Item;
   count: number;
   highlight: boolean;
   hint: string;
@@ -168,19 +171,24 @@ export function Inventory({
 
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const keep = (ing: Ingredient) =>
-      (!q || ing.name.toLowerCase().includes(q)) && (!ownedOnly || inventory[ing.id] > 0);
+    const keep = (ing: Item) => (!q || ing.name.toLowerCase().includes(q)) && (!ownedOnly || inventory[ing.id] > 0);
     if (view === 'game') {
       const items = GAME_ORDER.filter(keep);
       return items.length ? [{ id: 'all', label: '', description: undefined, items }] : [];
     }
-    const byGroup = new Map<Group, Ingredient[]>();
+    const byGroup = new Map<Group, Item[]>();
     for (const ing of INGREDIENTS.filter(keep)) {
       const list = byGroup.get(ing.group) ?? [];
       list.push(ing);
       byGroup.set(ing.group, list);
     }
-    return GROUPS.filter((g) => byGroup.has(g.id)).map((g) => ({ ...g, items: byGroup.get(g.id)! }));
+    const others = OTHER_MATERIALS.filter(keep);
+    return [
+      ...GROUPS.filter((g) => byGroup.has(g.id)).map((g) => ({ ...g, items: byGroup.get(g.id)! })),
+      ...(others.length
+        ? [{ id: 'materials', label: 'Other materials', description: 'Ores, wood, Monster Extract', items: others }]
+        : []),
+    ];
   }, [query, ownedOnly, inventory, view]);
 
   const legend = isTimed(kind)
